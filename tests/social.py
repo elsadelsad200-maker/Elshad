@@ -2,6 +2,7 @@
 Requires Playwright Firefox, peerjs CLI from npm peer@1.0.2 and a display.
 Run from repository root with xvfb-run -a python -u tests/social.py on Linux.
 """
+import json
 import os
 import shutil
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -44,13 +45,17 @@ def pair(a, b):
     for p in (a, b):
         p.wait_for_function("mode==='fight' && wait<=0")
     assert a.evaluate("role") == 'host' and b.evaluate("role") == 'guest'
+    if forced or local:
+        for p in (a,b):
+            assert bool(p.evaluate("wire.relayed")) == forced
+            assert p.evaluate("Boolean(window.mqtt)") == forced
     a.keyboard.press('u')
     b.wait_for_function("E.hp < 100")
     a.evaluate('stopGame()')
     b.wait_for_function("mode==='pause'")
     state = [p.evaluate('[P.hp,E.hp,time,arena,mode]') for p in (a, b)]
     assert state[0] == state[1], state
-    print('WebRTC vuruş ve mola', state)
+    print('Yedek bağlantı' if a.evaluate('wire.relayed') else 'WebRTC', 'vuruş ve mola', state)
     a.locator('#resume').click()
     b.wait_for_function("mode==='fight'")
     b.locator('[data-k="l"]').click()
@@ -77,6 +82,13 @@ def run(browser, url, local):
         p.set_default_timeout(25000)
         p.on('pageerror', lambda e: errors.append(str(e)))
         p.on('response', lambda r: errors.append(r.url) if r.status >= 400 else None)
+        if forced:
+            # The signaling path works, but no direct or TURN candidate can be selected.
+            p.add_init_script('''window.RTCPeerConnection = class extends RTCPeerConnection {
+              constructor(config) { super({...config,iceServers:[],iceTransportPolicy:'relay'}) }
+            }''')
+            if local:
+                p.add_init_script("window.SOUL_MQTT_URL=" + json.dumps('ws://127.0.0.1:9034/mqtt'))
         if local:
             # Only point the real library at the local broker. No substitute for the data channel.
             p.add_init_script("""
@@ -196,8 +208,11 @@ def run(browser, url, local):
 http = ThreadingHTTPServer(('127.0.0.1', 0), Quiet)
 Thread(target=http.serve_forever, daemon=True).start()
 local = not os.getenv('PUBLIC_BROKER')
-node = None
+forced = bool(os.getenv('TEST_FALLBACK'))
+node = mqtt = None
 try:
+    if forced and local:
+        mqtt = Popen([shutil.which('node'), 'tests/mqtt.cjs'])
     if local:
         node = Popen([shutil.which('peerjs'), '--port', '9021', '--host', '127.0.0.1'], stdout=DEVNULL)
     with sync_playwright() as pw:
@@ -211,4 +226,8 @@ finally:
     if node:
         node.terminate()
         node.wait()
+    if mqtt:
+        assert mqtt.poll() is None
+        mqtt.terminate()
+        mqtt.wait()
     http.shutdown()
