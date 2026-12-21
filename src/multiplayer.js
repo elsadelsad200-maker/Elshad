@@ -110,12 +110,13 @@ async function copyInvite(){let o=$('outgoing');o.select();try{await navigator.c
 function sample(){return [jx+Number(!!keys.d)-Number(!!keys.a),jy+Number(!!keys.s)-Number(!!keys.w),!!keys.k,!!keys.j,pending.splice(0)]}
 function duel(a,b){
  let dt=1/60
+ if(freeze>0){for(let [f,list] of [[P,a[4]],[E,b[4]]])for(let key of list)requestMove(f,key);freeze=Math.max(0,freeze-dt);return}
  if(wait>0){step(dt);return}
  time-=dt
  for(let [f,[x,z,k,j,list]] of [[P,a],[E,b]]){
  let v=direction(f),move=new V(-v.z*x-v.x*z,0,v.x*x-v.z*z)
- update(f,dt,move,k)
- for(let key of list)if(typeof key==='string'&&key.length===1&&'jluioh '.includes(key))act(f,key)
+ update(f,dt,move,k);dequeue(f,dt)
+ for(let key of list)if(typeof key==='string'&&key.length===1&&'jbluiohyngr '.includes(key))requestMove(f,key)
  if(j)act(f,'j')
  }
  resolveEvents(dt)

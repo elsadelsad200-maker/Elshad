@@ -1,46 +1,89 @@
 function update(f,dt,move,guard){
-f.move=move;let a=f.foe,d=distance(f),v=direction(f)
-for(let key of ['cd','stun','bind','inv','dash','cast','window','shield','ult','u','i','rage','parry','special'])f[key]=Math.max(0,f[key]-dt)
-f.jumpCd=Math.max(0,f.jumpCd-dt)
-if(f.air>0){
+ const a=f.foe,v=direction(f),r=rules[f.id]
+ f.move=move
+ for(const key of ['stun','bind','inv','dash','cast','window','rage','parry','jumpCd','roll','link','down','land','burn'])f[key]=Math.max(0,f[key]-dt)
+ for(const key in f.cool)f.cool[key]=Math.max(0,f.cool[key]-dt)
+ if(f.burn>0&&Math.floor(f.burn*2)!==Math.floor((f.burn+dt)*2)){
+ f.hp=Math.max(training&&practice.hp?1:0,f.hp-1);floatHit(f,1,false);burst(f.pos,'#ff7331',4)}
+ if(f.air>0){
  f.vy-=23*dt;f.air=Math.max(0,f.air+f.vy*dt)
- if(f.dive&&d>1.45)f.pos.addScaledVector(v,dt*10)
- if(!f.air){ripple(f.pos,accent(f),f.dive?3:1);if(f.dive){burst(f.pos,accent(f));if(distance(f)<3.15&&a.air<.95)hurt(f,15,2);f.dive=false;f.cd=.28}}
+ if(f.dive&&distance(f)>1.45)f.pos.addScaledVector(v,dt*10)
+ if(!f.air){
+ f.airDash=false;f.land=.18;ripple(f.pos,accent(f),f.dive?3:1)
+ if(f.dive){burst(f.pos,accent(f));if(distance(f)<3.15&&a.air<.95)hurt(f,15,2);f.dive=false}
+ }}
+ f.guard=guard&&!f.air&&!f.action&&!f.stun&&!f.down
+ if(f.guard&&!f.held)f.parry=.18
+ f.held=guard
+ if(!f.guard&&!f.shield)f.guardHP=Math.min(r.stats[2]*10,f.guardHP+dt*16)
+ f.en=training&&practice.en&&f===P?100:Math.min(100,f.en+dt*(f.rage?10:5))
+ if(!f.action)turn(f,v)
+ f.run=0
+ if(f.dash>0){f.pos.addScaledVector(f.dir,dt*(f.id===2?32:21));ripple(f.pos,accent(f),.64)}
+ else if(!f.stun&&!f.down&&!f.bind&&(!f.action||f.hit||f.healing||f.shield)&&!f.ult){
+ f.run=Math.min(1,move.length());f.pos.addScaledVector(move.clone().clampLength(0,1),dt*r.speed*(f.rage?1.18:1)*(f.guard||f.healing||f.shield?.3:f.hit?.48:1))}
+ f.pos.addScaledVector(f.velocity,dt);f.velocity.multiplyScalar(Math.exp(-5*dt))
+ constrain(f.pos)
+ if(f.bind>0&&random()<.3)ripple(f.pos,'#9cf566',.75)
+ advance(f,dt)
+ f.form=f.action?.name||(f.down?'Knockdown':f.stun?'HitStun':f.guard?'Block':f.air?'Airborne':f.land?'Landing':f.run>.7?'Run':f.run?'Walk':'Idle')
+ pose(f,t)
 }
-f.guard=guard&&!f.air&&!f.cd&&!f.stun
-if(f.guard&&!f.held)f.parry=.18
-f.held=guard
-f.en=training&&f===P?100:Math.min(100,f.en+dt*(f.rage?10:5))
-f.root.rotation.y=f.spin?f.cd*9:Math.atan2(v.x,v.z)
-if(f.hit>0){let old=f.hit;f.hit=Math.max(0,old-dt*3)
-if(old>.54&&f.hit<=.54&&d<2.95&&Math.abs(f.air-a.air)<1.4){hurt(f,[8,10,7,8][f.id],f.combo%3===2?2:.47)}}
-f.run=0
-if(f.dash>0){f.pos.addScaledVector(f.dir,dt*(f.id===2?32:21));ripple(f.pos,accent(f),.64)}
-else if(!f.stun&&!f.bind&&!f.spin&&!f.ult){f.run=Math.min(1,move.length());f.pos.addScaledVector(move.clone().clampLength(0,1),dt*[6.4,5.7,7.9,6][f.id]*(f.guard?.3:f.hit?.48:1))}
-f.pos.addScaledVector(f.velocity,dt);f.velocity.multiplyScalar(Math.exp(-5*dt))
-if(d<1.36&&!f.dash&&!a.dash)f.pos.addScaledVector(v,-(1.36-d)*.6)
-f.pos.clampLength(0,12.7)
-if(f.bind>0&&random()<.3)ripple(f.pos,'#9cf566',.75)
-pose(f,t)}
+function decide(){
+ let d=distance(E),v=direction(E),id=E.id,l=Math.min(4,level+Math.floor(streak/2))
+ if(training){
+ if(practice.dummy===2)act(E,'j')
+ return [practice.dummy===3?v.applyAxisAngle(up,pi*.5):new V(),practice.dummy===1]
+ }
+ if(ai<=0){
+ ai=[.94,.69,.46,.31,.21][l]+random()*.17
+ side=(random()-.5)*(id===2?1.9:1.2)
+ const threat=P.hit||P.cast||P.dash
+ E.block=!!(threat&&d<4&&random()<.12+.15*l)
+ let key
+ if(E.hp<=32&&!E.awoken)key='r'
+ else if(E.en>=100&&d<10)key='o'
+ else if(P.healing)key='u'
+ else if(threat&&l>1&&random()<.25)key='l'
+ else if(d<2.8){
+ key=id===1&&pressureTarget(E)&&!E.cool.i?'i':id===2&&!E.cool.i?'i':P.guard?'b':'j'
+ if(l>=3&&P.air&&!E.air)key=' '
+ }else if(id===3&&E.hp<62&&!E.cool.h)key='h'
+ else if(id===3&&P.bind)key='i'
+ else if(!E.cool.u&&d<13)key='u'
+ else key=random()<.5?'y':d>7?'g':'h'
+ if(!E.block)act(E,key)
+ if(E.action?.name==='Zincir')requestMove(E,'i')
+ }
+ const flank=cover(E,P)
+ let forward=flank?.24:d>2.25?[.47,.61,.75,.89,1][l]:id===0&&E.en>25||id===2&&E.cool.i?-.44:0
+ return [v.clone().multiplyScalar(forward).add(new V(v.z,0,-v.x).multiplyScalar(flank?1:side)),E.block]
+}
 function step(dt){
-if(wait>0){pose(P,t);pose(E,t);wait-=dt;if(wait<=0)say('DÖVÜŞ!','#ffdc97',.6);return}
-if(!training){time-=dt;ai-=dt}else{ai=10;side=0;E.block=false;time=90}
-let x=jx+(keys.d?1:0)-(keys.a?1:0),z=jy+(keys.s?1:0)-(keys.w?1:0)
-update(P,dt,new V(x*cos(yaw)+z*sin(yaw),0,-x*sin(yaw)+z*cos(yaw)),!!keys.k)
-if(P.queued){
- let q=P.queued;q.ttl-=dt
- if(q.ttl<=0)P.queued=null
- else if(!P.cd&&!P.stun&&!P.guard&&!P.ult){P.queued=null;act(P,q.k)}
-}else if(keys.j)act(P,'j')
-let d=distance(E),v=direction(E)
-if(ai<=0){if(level>0&&random()<.22)act(E,'h');if(level===2&&random()<.16)act(E,' ');ai=[.78,.48,.31][level]+random()*.28;side=random()-.5
-E.block=random()<.14&&d<3
-if(E.en>=100)act(E,'o')
-else if(d<2.85)act(E,random()<.28?'i':'j')
-else if(random()<.54)act(E,E.id===3&&random()<.44?'i':'u')
-else if(d>6)act(E,'l')}
-update(E,dt,training?new V():v.clone().multiplyScalar(d>2.25?[.47,.71,.92][level]:0).add(new V(v.z,0,-v.x).multiplyScalar(side)),E.block)
-resolveEvents(dt)}
+ if(freeze>0){freeze=Math.max(0,freeze-dt);return}
+ if(wait>0){pose(P,t);pose(E,t);wait-=dt;if(wait<=0)say('DÖVÜŞ!','#ffdc97',.6);return}
+ if(!training){time-=dt;ai-=dt}
+ let x=jx+Number(!!keys.d)-Number(!!keys.a),z=jy+Number(!!keys.s)-Number(!!keys.w)
+ update(P,dt,new V(x*cos(yaw)+z*sin(yaw),0,-x*sin(yaw)+z*cos(yaw)),!!keys.k)
+ dequeue(P,dt)
+ if(!P.queued&&keys.j)act(P,'j')
+ update(E,dt,...decide());dequeue(E,dt)
+ resolveEvents(dt)
+}
 function resolveEvents(dt){
-for(let i=events.length-1;i>=0;i--){let ev=events[i];ev.left-=dt;ev.fn(cl(1-ev.left/ev.d),dt,ev);if(ev.left<=0){ev.o.removeFromParent();events.splice(i,1)}}
-if(P.hp<=0||E.hp<=0||time<=0)finish()}
+ const d=distance(P)
+ if(d<1.25){
+ const v=d?direction(P):new V(1,0,0)
+ for(let i=0;i<2;i++){let amount=(1.25-distance(P))*.5;constrain(P.pos.addScaledVector(v,-amount));constrain(E.pos.addScaledVector(v,amount))}
+ }
+ for(let i=events.length-1;i>=0&&P.hp>0&&E.hp>0;i--){
+ const e=events[i]
+ if(e.left>0){e.left-=dt;e.fn(cl(1-e.left/e.d),dt,e)}
+ if(e.left<=0){e.o.removeFromParent();events.splice(i,1)}
+ }
+ if(P.hp<=0||E.hp<=0||time<=0){clearFX();finish()}
+}
+function simulate(dt){
+ acc+=dt
+ while(acc+1e-9>=tick&&mode==='fight'){acc-=tick;step(tick)}
+}

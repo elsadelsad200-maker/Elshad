@@ -1,10 +1,10 @@
-let mode='menu',sel=-1,P,E,level=1,time=0,round=0,t=0,yaw=0,shake=0,wait=0,notice=0,ai=0,side=1,keys={},jx=0,jy=0,sound,events=[],score=[0,0],seed=0
+let mode='menu',sel=-1,P,E,level=2,time=0,round=0,t=0,yaw=0,shake=0,wait=0,notice=0,ai=0,side=1,keys={},jx=0,jy=0,sound,events=[],score=[0,0],seed=0
 function beep(f,d=.12,b=50){if(!sound||muted)return;let o=sound.createOscillator(),g=sound.createGain();o.type='triangle';o.frequency.value=f;o.frequency.exponentialRampToValueAtTime(b,sound.currentTime+d);g.gain.value=.19;g.gain.exponentialRampToValueAtTime(.001,sound.currentTime+d);o.connect(g);g.connect(sound.destination);o.start();o.stop(sound.currentTime+d)}
 const direction=f=>f.foe.pos.clone().sub(f.pos).normalize(),distance=f=>f.pos.distanceTo(f.foe.pos),accent=f=>data[f.id][2]
 function say(s,k='white',dur=.85){$('msg').textContent=s;$('msg').style.color=k;notice=dur}
-function event(o,d,fn){events.push({o,d,left:d,fn})}
-function clearFX(){events.forEach(a=>a.o.removeFromParent());events=[];clone.base.visible=false}
-function reset(f){f.root.position.y=0;Object.assign(f,{parry:0,held:false,special:0,rage:0,awoken:false,air:0,vy:0,jumpCd:0,dive:false,queued:null,move:null,block:false,hp:100,en:50,run:0,stun:0,hit:0,dash:0,shield:0,guard:false,cast:0,chain:0,cd:0,bind:0,inv:0,combo:0,window:0,ult:0,u:0,i:0,velocity:new V(),dir:new V(),spin:false});f.base.visible=true}
+function event(o,d,fn){let e={o,d,left:d,fn};events.push(e);return e}
+function clearFX(){freeze=0;for(let f of [P,E])if(f){cancel(f);removeClone(f)};document.querySelectorAll(".float").forEach(o=>o.remove());events.forEach(a=>a.o.removeFromParent());events=[];clone.base.visible=false}
+function reset(f){resetCombat(f);f.root.position.y=0;Object.assign(f,{parry:0,held:false,special:0,rage:0,awoken:false,air:0,vy:0,jumpCd:0,dive:false,queued:null,move:null,block:false,hp:100,en:50,run:0,stun:0,hit:0,dash:0,shield:0,guard:false,cast:0,chain:0,cd:0,bind:0,inv:0,combo:0,window:0,ult:0,u:0,i:0,velocity:new V(),dir:new V(),spin:false});f.base.visible=true}
 function home(){disconnect();clearKeys();
 mode='menu';sel=-1;streak=0;clearFX();$('menu').hidden=false;$('hud').hidden=$('modal').hidden=true;$('full').hidden=false
 tip();$('cards').innerHTML=''
@@ -18,7 +18,7 @@ try{sound??=new AudioContext; sound.resume()}catch{}
 clearFX();heroes.forEach(f=>f.base.visible=false);reset(P);reset(E);peak=total=0
 if(gameType===3){P.hp=life;P.en=energy;E.en=Math.min(100,35+streak*8)}
 side=0;E.block=false;P.foe=E;E.foe=P;P.pos.set(0,0,4);E.pos.set(0,0,-4)
-mode='fight';yaw=0;time=90;wait=training?.2:1.4;if(training){P.en=100;if(P.id===3)P.hp=65};ai=.3;P.root.rotation.y=pi;E.root.rotation.y=0;round=score[0]+score[1]+1;clearKeys()
+mode='fight';yaw=0;time=options.round;wait=training?.2:1.4;if(training){P.en=100;if(P.id===3)P.hp=65};ai=.3;P.root.rotation.y=pi;E.root.rotation.y=0;round=score[0]+score[1]+1;clearKeys()
 $('menu').hidden=$('modal').hidden=$('full').hidden=true;$('hud').hidden=false
 for(let [f,id,j] of (role==='guest'?[[E,'a',1],[P,'b',0]]:[[P,'a',0],[E,'b',1]])){$(id).innerHTML=data[f.id][0]+'　'+('◆'.repeat(score[j])+'◇'.repeat(2-score[j]))+'<i><b></b></i><i><b></b></i>';$(id).style.color=accent(f);if(role)$(id).firstChild.textContent=(id==='a'?nick():friend)+' · '+$(id).firstChild.textContent}
 $('buttons').style.setProperty('--a',accent(role==='guest'?E:P));say(training?'ANTRENMAN':gameType===3?'KAT '+(streak+1):gameType===2?'TUR '+(streak+1)+' / 3':'RAUNT '+round,'#ffe7b0',1.3);beep(240,.26,610)}
@@ -45,7 +45,7 @@ if(gameType===3){
  popup(streak+'. kat geçildi',summary+'<br>Yeni kat · '+Math.ceil(life)+' can · '+Math.floor(energy)+' enerji<br>Bir güç seç ve devam et<br><button onclick="ascend(1)">Güç +%12</button><button onclick="ascend(2)">Zırh +%10</button>','Şifa +35 can',()=>ascend(0));return
 }
 
-if(training){E.hp=P.hp=100;return}
+if(training){start();return}
 if(gameType===2){
 mode='end';let won=P.hp>E.hp;if(won)streak++
 popup(!won?'Elendin':streak===3?'Turnuva şampiyonu':'Rakip yenildi',data[P.id][0]+' · '+streak+' / 3 zafer',won&&streak<3?'Sıradaki rakip':'Yeni turnuva',()=>{if(!won||streak===3)streak=0;let i=(E.id+1)%4;if(i===P.id)i=(i+1)%4;E=heroes[i];start()});return}
