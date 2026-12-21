@@ -104,7 +104,7 @@ function model(id,alternate=false){
  makeRibbon(f)
  return f
 }
-const dummy=new T.Object3D(),matrix=new T.Matrix4()
+const dummy=new T.Object3D()
 function hand(f,i){
  const arm=f.arms[i][1]
  arm.updateWorldMatrix(true,false)

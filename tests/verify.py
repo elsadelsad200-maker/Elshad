@@ -68,6 +68,23 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
       return rows
     }"""),flush=True)
     ev("home();options.left=false;saveOptions()")
+    print('Mod geçişleri', ev("""()=>{
+      home()
+      const choose=n=>{home();chooseMode(n);sel=2;rival=1;launch()}
+      const win=()=>{wait=0;E.hp=0;step(tick);$('resume').click()}
+      choose(2);$('resume').click();win()
+      if(streak!==1||E!==finalist||mode!=='fight')throw Error('final')
+      win()
+      if(page!=='select'||mode!=='menu'||$('menu').hidden)throw Error('turnuva sonu')
+      choose(3);P.hp=25;E.hp=0;wait=0;step(tick);ascend(1)
+      if(streak!==1||P.hp!==40||power!==1)throw Error('kule')
+      choose(4);P.hp=34;win()
+      if(streak!==1||P.hp!==46||record<1)throw Error('hayatta kalma')
+      home();together();sel=1;rival=2;launch();wait=0
+      localKeys[0].actions=['u','i'];for(let i=0;i<80;i++)multiFrame(1/60)
+      if(E.hp!==69)throw Error('ortak ekran '+E.hp)
+      home();return true
+    }"""))
     p.get_by_text('Antrenman',exact=True).click()
     p.locator('#cards button').first.click()
     p.locator('#cards button').nth(1).click()
@@ -75,12 +92,43 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
     p.wait_for_function("mode==='fight'&&wait<=0")
     p.locator('[data-k=x]').click()
     assert p.locator('[data-k=y]').is_visible()
+    touch=p.context.new_cdp_session(p)
+    def finger(selector,index,offset=0.5):
+        r=p.locator(selector).bounding_box()
+        return {'id':index,'x':r['x']+r['width']*offset,'y':r['y']+r['height']/2}
+    move=finger('#stick',1,.8)
+    strike=finger('[data-k=j]',2)
+    def send_touch(kind,points):
+        touch.send('Input.dispatchTouchEvent',{'type':kind,'touchPoints':points})
+    send_touch('touchStart',[move])
+    send_touch('touchStart',[move,strike])
+    assert ev('jx>0.3&&keys.j')
+    send_touch('touchEnd',[strike])
+    assert ev('jx>0.3&&!keys.j')
+    send_touch('touchEnd',[])
+    assert ev('!jx&&!jy&&!keys.j')
+    send_touch('touchStart',[move])
+    send_touch('touchStart',[move,strike])
+    send_touch('touchEnd',[move])
+    assert ev('!jx&&!jy&&keys.j')
+    send_touch('touchEnd',[])
+    assert ev('!jx&&!jy&&!keys.j')
+    print('İki temas geçti',flush=True)
     p.keyboard.press('Escape')
     assert ev("mode==='pause'")
     p.locator('#resume').click()
     assert ev("mode==='fight'")
     p.reload()
     assert ev('options.quality===1')
+    p.evaluate('navigator.serviceWorker.ready.then(()=>true)')
+    p.wait_for_function('!!navigator.serviceWorker.controller')
+    p.context.set_offline(True)
+    p.reload()
+    p.wait_for_selector('#loading',state='detached')
+    assert ev("mode==='menu'&&heroes.length===4")
+    p.context.set_offline(False)
+    print('Çevrimdışı yükleme geçti')
+
     assert not errors,errors
     print('Chromium',br.version,'OK')
     br.close()

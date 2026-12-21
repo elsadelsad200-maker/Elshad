@@ -48,9 +48,6 @@ for(let j=0;j<24;j++){
 let eclipse=group(ice,-9,8,-32)
 ball(eclipse,'#130f37',0,0,0,4)
 for(let r of [4.12,4.65,5.7])mesh(eclipse,loop,'#9ffaff',0,0,0,r,r,.1)
-let best=0,muted=false,peak=0,total=0,power=0,armor=0,life=100,energy=50
-try{best=Number(localStorage.getItem('soulTower4'))||0}catch{}
-function toggleSound(){muted=!muted;$('mute').textContent=muted?'Ses kapalı':'Ses açık'}
 function branches(tree,pink,i){
  for(let j=0;j<6;j++){
  let top=new V(sin(j*2+i)*1.72,4.6+cos(j*4+i),cos(j*2+i)*1.72)

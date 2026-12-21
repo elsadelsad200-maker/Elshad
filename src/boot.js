@@ -22,3 +22,13 @@ async function boot(){
  loader.remove()
 }
 boot().catch(loadError)
+if('serviceWorker' in navigator){
+ navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>{
+ const notify=()=>{document.querySelector('footer').textContent='Yeni sürüm hazır · Yenile'}
+ if(reg.waiting)notify()
+ reg.onupdatefound=()=>{
+ const update=reg.installing
+ update.onstatechange=()=>{if(update.state==='installed'&&navigator.serviceWorker.controller)notify()}
+ }
+ }).catch(()=>console.warn('Çevrimdışı kayıt kullanılamıyor.'))
+}

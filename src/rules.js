@@ -1,4 +1,4 @@
-// Durasyonlar saniye, uzaklıklar metre. Yetenek sırası aynı zamanda giriş eşlemesidir.
+// Süreler saniye, uzaklıklar metre. Yetenek sırası aynı zamanda giriş eşlemesidir.
 const tick=1/60, up=new V(0,1,0), front=new V(0,0,1)
 const rules=[
  {stats:[9,8,7,8,9,9,8],speed:6.4,attack:8,reach:2.8,weapon:'Katana',style:'Çevik karşı saldırı',wake:'Beyaz Kurt',moves:[
@@ -20,7 +20,7 @@ const options={shake:true,numbers:true,reduced:false,calm:false,fps:60,quality:0
 const defaults={...options}
 try{Object.assign(options,JSON.parse(localStorage.scV4||'{}'))}catch{}
 const practice={hp:false,en:true,dummy:0,boxes:false}
-let obstacles=[],freeze=0,elapsed=0
+let obstacles=[],freeze=0
 function facing(f){return new V(sin(f.root.rotation.y),0,cos(f.root.rotation.y))}
 function turn(f,v){f.root.rotation.y=Math.atan2(v.x,v.z)}
 function within(f,p,arc=shieldRule.arc){return facing(f).dot(p.clone().sub(f.pos).normalize())>=arc}

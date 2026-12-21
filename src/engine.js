@@ -19,4 +19,4 @@ let m=mats[color]??=(typeof color==='string'?new T.MeshBasicMaterial({color}):ne
 let o=add(g,new T.Mesh(geo,m),x,y,z);o.scale.set(w,h,d);return o}
 const ball=(g,k,...p)=>mesh(g,sphere,k,...p),cube=(g,k,...p)=>mesh(g,box,k,...p),rod=(g,k,...p)=>mesh(g,tube,k,...p)
 function seg(o,a,b,r){o.position.copy(a).lerp(b,.5);let v=b.clone().sub(a);o.scale.set(r,v.length()||.001,r);o.quaternion.setFromUnitVectors(new V(0,1,0),v.normalize())}
-const ink=0x101226,skin=0xeeb092,steel=0x9ba8c3
+const ink=0x101226,steel=0x9ba8c3

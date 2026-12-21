@@ -194,3 +194,6 @@ footer{position:absolute;left:5%;bottom:2%;letter-spacing:.25em;font-size:1.52vm
  .bar img{height:9vmin}
  .bar output{font-size:3.2vmin}
 }
+#pause{min-height:34px;min-width:34px;font-size:15px}
+#range{font-size:max(10px,1.9vmin)}
+#menu header button{margin:0}

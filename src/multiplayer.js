@@ -20,7 +20,7 @@ function profileMenu(){
 }
 saveProfiles()
 
-let networkTime=90,role='',peer,wire,other=-1,chosen=-1,pending=[],remote=[0,0,false,false,[]],acc=0,shared=false,localKeys=[{},{}],online=false
+let networkTime=90,role='',peer,wire,other=-1,chosen=-1,pending=[],remote=[0,0,false,false,[]],acc=0,shared=false,localKeys=[{},{}]
 const idle=()=>[0,0,false,false,[]]
 function disconnect(){friend='';
  role='';other=chosen=-1;shared=false;document.body.classList.remove('shared')

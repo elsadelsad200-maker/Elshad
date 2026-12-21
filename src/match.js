@@ -1,4 +1,7 @@
-let mode='menu',sel=-1,P,E,level=2,time=0,round=0,t=0,yaw=0,shake=0,wait=0,notice=0,ai=0,side=1,keys={},jx=0,jy=0,sound,events=[],score=[0,0],seed=0
+let best=0,muted=false,peak=0,total=0,power=0,armor=0,life=100,energy=50
+try{best=Number(localStorage.getItem('soulTower4'))||0}catch{}
+function toggleSound(){muted=!muted;$('mute').textContent=muted?'Ses kapalı':'Ses açık'}
+let mode='menu',sel=-1,P,E,level=2,time=0,round=0,t=0,yaw=0,shake=0,wait=0,notice=0,ai=0,side=1,keys={},jx=0,jy=0,sound,events=[],score=[0,0]
 const direction=f=>f.foe.pos.clone().sub(f.pos).normalize(),distance=f=>f.pos.distanceTo(f.foe.pos),accent=f=>data[f.id][2]
 function say(s,k='white',dur=.85){$('msg').textContent=s;$('msg').style.color=k;notice=dur}
 function event(o,d,fn){let e={o,d,left:d,fn};events.push(e);return e}
