@@ -7,7 +7,7 @@ function clearFX(){freeze=0;for(let f of [P,E])if(f){cancel(f);f.trail.visible=f
 function reset(f){resetCombat(f);f.root.position.y=0;Object.assign(f,{parry:0,held:false,special:0,rage:0,awoken:false,air:0,vy:0,jumpCd:0,dive:false,queued:null,move:null,block:false,hp:100,en:50,run:0,stun:0,hit:0,dash:0,shield:0,guard:false,cast:0,chain:0,cd:0,bind:0,inv:0,combo:0,window:0,ult:0,u:0,i:0,velocity:new V(),dir:new V(),spin:false});f.base.visible=true}
 function home(){disconnect();clearKeys();
 mode='menu';sel=-1;streak=0;clearFX();$('menu').hidden=false;$('hud').hidden=$('modal').hidden=true;$('full').hidden=false
-tip();$('cards').innerHTML=''
+$('cards').innerHTML=''
 heroes.forEach((f,i)=>{reset(f);let a=data[i],b=document.createElement('button');b.style.setProperty('--a',a[2]);b.innerHTML=a[0]+'<span>'+a[1]+'</span>';b.onclick=()=>{if(sel<0){sel=i;b.classList.add("selected");b.style.background=a[2]+'44';$('tip').textContent=a[0]+' seçildi  /  Rakibini seç'}else if(i!==sel){power=armor=0;life=100;energy=50;P=heroes[sel];E=f;score=[0,0];streak=0;start()}else home()};$('cards').append(b)})}
 function difficulty(){level=(level+1)%3;$('level').textContent='Seviye · '+['Kolay','Normal','Zor'][level]}
 function start(){
@@ -15,7 +15,7 @@ document.body.classList.toggle('shared',shared)
 acc=0
 
 try{sound??=new AudioContext; sound.resume()}catch{}
-clearFX();heroes.forEach(f=>f.base.visible=false);reset(P);reset(E);peak=total=0
+setArena();clearFX();heroes.forEach(f=>f.base.visible=false);reset(P);reset(E);peak=total=0
 if(gameType===3){P.hp=life;P.en=energy;E.en=Math.min(100,35+streak*8)}
 side=0;E.block=false;P.foe=E;E.foe=P;P.pos.set(0,0,4);E.pos.set(0,0,-4)
 mode='fight';yaw=0;time=options.round;wait=training?.2:1.4;if(training){P.en=100;if(P.id===3)P.hp=65};ai=.3;P.root.rotation.y=pi;E.root.rotation.y=0;round=score[0]+score[1]+1;clearKeys()

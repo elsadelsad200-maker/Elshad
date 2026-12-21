@@ -22,4 +22,4 @@ $('range').style.color=P.id===1&&range<=2.25?'#aaff95':'white'
 if((notice-=dt)<=0)$('msg').textContent=''
 }
 if(ice.visible)gems.forEach((o,i)=>{o.position.y=2+.52*sin(t*2+i);o.rotation.y=t})
-sparks.rotation.y=t*.034;sparks.position.y=arena?4*cos(t*.32):0;renderer.render(scene,camera)}
+sparks.rotation.y=t*.034;sparks.position.y=arena?4*cos(t*.32):0;weather(t);renderer.render(scene,camera)}

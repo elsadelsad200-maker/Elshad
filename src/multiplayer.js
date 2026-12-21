@@ -36,7 +36,7 @@ function lobby(){
  send({pick:i});match()
  };$('fighters').append(b)})
  $('incoming').value=$('outgoing').value='';statusText('İki telefonda da farklı birer dövüşçü seçin.')
- $('rooms').hidden=!/^https?:$/.test(location.protocol)
+ $("rooms").hidden=!window.SOUL_ROOM_URL
 }
 function statusText(s){$('progress').textContent=s}
 function send(msg){if(wire&&(wire.readyState==='open'||wire.readyState===1))wire.send(JSON.stringify(msg))}
@@ -46,7 +46,7 @@ function match(){
  if(role==='host'&&mode==='menu'){let m={start:[chosen,other,arena]};send(m);begin(m.start)}
 }
 function begin([a,b,r]){
- if(![a,b,r].every(Number.isInteger)||!heroes[a]||!heroes[b]||a===b||r<0||r>2)return
+ if(![a,b,r].every(Number.isInteger)||!heroes[a]||!heroes[b]||a===b||r<0||r>=maps.length)return
  $('lobby').hidden=true;P=heroes[a];E=heroes[b];arena=r;setArena();score=[0,0];start()
 }
 function connected(){statusText('Bağlandı · Karakter seçimi bekleniyor');if(chosen>=0)send({pick:chosen,nick:nick()})}
@@ -82,7 +82,7 @@ function room(host){
  if(!host&&!/^[A-Z0-9]{6}$/.test(code))return statusText('6 karakterli kodu gir.')
  if(role)return statusText('Yeni bağlantı için önce Geri tuşuna bas.')
  role=host?'host':'guest'
- attach(new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/room/'+(host?'new':code)))
+ attach(new WebSocket(window.SOUL_ROOM_URL+"/room/"+(host?"new":code)))
 }
 async function linkPeer(host){
  try{
