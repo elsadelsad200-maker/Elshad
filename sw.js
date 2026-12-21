@@ -1,5 +1,5 @@
 // Keep each release complete. Activate after the previous game tabs close.
-const version = 'awakening-v4.0.1';
+const version = 'awakening-v4.1.0';
 const scope = self.registration.scope;
 const prefix = 'soul:' + scope;
 const cacheName = prefix + version;
@@ -9,7 +9,9 @@ const files = [
   './vendor/three.min.js',
   './manifest.webmanifest',
   './src/game.css',
-  ...'boot engine rules geometry maps fighters match audio effects abilities combat simulation camera controls multiplayer ui main'
+  './src/lobby.css',
+  './vendor/peerjs.min.js',
+  ...'boot engine rules geometry maps fighters match audio effects abilities combat simulation camera controls multiplayer social ui main'
     .split(' ')
     .map((n) => './src/' + n + '.js'),
   ...[

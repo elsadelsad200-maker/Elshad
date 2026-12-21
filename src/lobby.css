@@ -1,0 +1,404 @@
+#lobby {
+  --aqua: #8cf4fc;
+  --line: #9dcaff38;
+  background:
+    linear-gradient(117deg, #071020fa, #0c1732ec 59%, #0b1022f7),
+    url('../assets/horizon.svg') center/cover;
+  z-index: 10;
+  pointer-events: auto;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: max(env(safe-area-inset-top), 14px) var(--edge) max(env(safe-area-inset-bottom), 20px);
+  font:
+    normal clamp(15px, 1.5vw, 18px) Barlow,
+    Arial,
+    sans-serif;
+  text-align: left;
+}
+#lobby *,
+#lobby {
+  touch-action: pan-y;
+}
+#lobby .duo-wrap {
+  width: min(100%, 920px);
+  margin: 0 auto;
+}
+#lobby button,
+#lobby select,
+#lobby input,
+#lobby textarea {
+  font: inherit;
+  border-radius: 6px;
+  padding: 10px 13px;
+  min-height: 44px;
+  color: #eff7ff;
+  border: 1px solid var(--line);
+  background: #192c4a;
+}
+#lobby button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+#lobby button:not(:disabled):hover,
+#lobby button:focus-visible {
+  border-color: var(--aqua);
+}
+#lobby button:not(:disabled):active {
+  transform: scale(0.97);
+}
+#lobby input,
+#lobby textarea,
+#lobby select {
+  min-width: 0;
+  width: 100%;
+  user-select: text;
+  -webkit-user-select: text;
+  touch-action: auto;
+  background: #091427;
+  font-size: 16px;
+}
+#lobby input[type='checkbox'] {
+  min-height: 0;
+  width: auto;
+}
+#lobby input::placeholder,
+#lobby textarea::placeholder {
+  color: #90a8c4;
+  letter-spacing: 0;
+}
+#lobby #room,
+#lobby #friendCode {
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+#lobby input::placeholder {
+  text-transform: none;
+}
+#lobby .main {
+  background: linear-gradient(115deg, #bcfbff, #64c6ff);
+  color: #081428;
+  border: 0;
+}
+.duo-top,
+#duo-alert,
+#knock,
+.duo-id,
+.friend-row,
+.duo-entry,
+.duo-tabs {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+#lobby h2 {
+  font: normal clamp(24px, 5vw, 46px)/1 Strike;
+  margin: 0;
+  letter-spacing: 0.015em;
+  color: white;
+}
+#duo-alert {
+  padding: 14px 0;
+  min-height: 78px;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #0b152b;
+}
+#network {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font: normal 0.9em Barlow;
+  margin: 0;
+  color: var(--aqua);
+}
+#network:before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  background: currentColor;
+  border-radius: 50%;
+}
+#progress {
+  margin-top: 3px;
+  color: #d4e2f9;
+}
+#knock {
+  padding: 14px;
+  background: #2d2d42;
+  border-left: 4px solid #ffcd82;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+  color: #ffda90;
+}
+.duo-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.13fr;
+  gap: 16px;
+  align-items: start;
+}
+.duo-card {
+  background: linear-gradient(132deg, #162846e3, #0e172eea);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: clamp(14px, 2vw, 24px);
+  min-width: 0;
+}
+#lobby .duo-label,
+#lobby label {
+  display: block;
+  color: #b4c7e4;
+  margin: 0 0 8px;
+}
+#lobby .duo-label {
+  letter-spacing: 0.12em;
+  font-size: 0.82em;
+}
+#fighters {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-bottom: 18px;
+}
+#fighters button {
+  display: grid;
+  padding: 0;
+  min-width: 0;
+  overflow: hidden;
+  justify-items: center;
+  background: linear-gradient(150deg, #0b132b, color-mix(in srgb, var(--fighter), #071024 73%));
+  border: 1px solid #60779866;
+}
+#fighters button[aria-pressed='true'] {
+  border-color: var(--fighter);
+  box-shadow: 0 0 0 2px var(--fighter);
+}
+#fighters img {
+  width: 100%;
+  max-width: 128px;
+  pointer-events: none;
+}
+#fighters span {
+  display: block;
+  width: 100%;
+  background: #071325c9;
+  margin: 0;
+  padding: 5px 0;
+  color: var(--fighter);
+  font: normal clamp(15px, 2.1vw, 23px) Strike;
+}
+#fighters button[aria-pressed='true'] span {
+  color: #071325;
+  background: var(--fighter);
+}
+#lobby .duo-tabs {
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+  gap: 0;
+}
+#lobby .duo-tabs button {
+  width: 50%;
+  border: none;
+  border-radius: 0;
+  background: none;
+  color: #a9bdde;
+  font: normal 22px Strike;
+}
+#lobby .duo-tabs button[aria-pressed='true'] {
+  box-shadow: inset 0 -3px var(--aqua);
+  color: var(--aqua);
+}
+#lobby #createRoom,
+#lobby #shareRoom {
+  width: 100%;
+  min-height: 50px;
+  font: normal 23px Strike;
+}
+.duo-or {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 13px 0;
+  color: #92a9cb;
+}
+.duo-or:before,
+.duo-or:after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+.duo-entry button,
+.friend-row button {
+  white-space: nowrap;
+}
+.duo-entry button {
+  color: var(--aqua);
+}
+#lobby p,
+.duo-foot,
+#manual,
+#savedFriends {
+  font-size: 0.92em;
+  color: #b9cce9;
+  line-height: 1.35;
+  margin: 16px 0 0;
+}
+#manual summary {
+  cursor: pointer;
+  padding: 10px 0;
+  width: fit-content;
+}
+#manual textarea {
+  display: block;
+  max-width: 620px;
+  margin: 8px 0;
+}
+#waitingRoom {
+  text-align: center;
+}
+#lobby #closeRoom {
+  margin-top: 10px;
+}
+#lobby output {
+  display: block;
+  font: normal 26px Strike;
+  letter-spacing: 0.09em;
+  color: var(--aqua);
+  user-select: text;
+}
+#lobby #roomCode {
+  font: normal 46px Strike;
+  color: #ffda90;
+  letter-spacing: 0.16em;
+  margin: 8px 0 18px;
+}
+.duo-id {
+  margin: 0 0 18px;
+}
+#lobby #savedFriends {
+  margin: 0 0 14px;
+}
+#lobby #savedFriends:empty {
+  display: none;
+}
+#lobby #guestField {
+  margin-top: 14px;
+}
+.friend-row {
+  border-bottom: 1px solid var(--line);
+  padding: 8px 0;
+  gap: 6px;
+}
+#lobby .friend-row button:last-child {
+  min-width: 44px;
+  font-size: 18px;
+}
+.friend-row > div {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.friend-row small {
+  display: block;
+  font: normal 13px Barlow;
+  letter-spacing: 0.08em;
+  color: #96abc9;
+}
+#duoPair {
+  padding: 14px 0 0;
+  color: #ffe4a7;
+}
+#lobby .duo-grid:has(#pairing[hidden]) {
+  grid-template-columns: 1fr;
+  max-width: 500px;
+  margin: auto;
+}
+@media (max-width: 650px) {
+  .duo-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  #lobby .duo-top button {
+    padding: 8px 10px;
+  }
+  #lobby .duo-top h2 {
+    font-size: clamp(22px, 7vw, 32px);
+  }
+  #duo-alert {
+    padding: 10px 0;
+    font-size: 14px;
+    min-height: 68px;
+  }
+  #lobby #fighters img {
+    width: min(100%, 18vw);
+    max-height: 79px;
+    object-fit: cover;
+    object-position: top;
+  }
+  #fighters {
+    margin-bottom: 10px;
+  }
+  #lobby #arenaLabel {
+    display: inline-block;
+    width: 25%;
+    margin: 0;
+  }
+  #lobby #duoArena {
+    width: 72%;
+  }
+  #lobby .duo-tabs {
+    margin-bottom: 12px;
+  }
+  .duo-card {
+    padding: 12px;
+  }
+  #lobby .duo-or {
+    margin: 7px 0;
+  }
+  #lobby p,
+  .duo-foot,
+  #manual {
+    margin-top: 9px;
+  }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  #lobby {
+    padding-top: max(6px, env(safe-area-inset-top));
+    font-size: 14px;
+  }
+  .duo-card {
+    padding: 10px 12px;
+  }
+  #duo-alert {
+    min-height: 0;
+    padding: 6px 0;
+  }
+  #lobby .duo-tabs,
+  #fighters {
+    margin-bottom: 8px;
+  }
+  #lobby .duo-or {
+    margin: 4px 0;
+  }
+  #lobby p {
+    margin: 7px 0 0;
+  }
+  #lobby #createRoom {
+    min-height: 42px;
+    font-size: 19px;
+  }
+  #lobby .duo-tabs button {
+    min-height: 38px;
+    padding: 5px;
+    font-size: 19px;
+  }
+  #fighters img {
+    height: 16vh;
+    object-fit: cover;
+    object-position: top;
+  }
+  #lobby #friends .duo-id {
+    margin-bottom: 6px;
+  }
+}

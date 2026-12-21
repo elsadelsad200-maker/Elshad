@@ -461,51 +461,6 @@ small {
   }
 }
 
-#lobby {
-  background: #080e22fa;
-  z-index: 10;
-  pointer-events: auto;
-  overflow: auto;
-  padding: 3vmin;
-  font-size: max(14px, 2.4vmin);
-}
-#lobby *,
-#lobby {
-  touch-action: pan-y;
-}
-#lobby button,
-#lobby input,
-#lobby textarea {
-  margin: 4px;
-  padding: 10px;
-  border-radius: 9px;
-  font: inherit;
-}
-#lobby input,
-#lobby textarea {
-  touch-action: auto;
-  user-select: text;
-  -webkit-user-select: text;
-  pointer-events: auto;
-  max-width: 90%;
-  background: #202c47;
-  color: white;
-  border: 1px solid #6382aa;
-}
-#lobby textarea {
-  display: block;
-  width: min(92%, 560px);
-  height: 54px;
-  margin: 6px auto;
-}
-#progress {
-  color: #ffd798;
-}
-#multi,
-#lobby .main {
-  background: #8cfff1;
-  color: #09192d;
-}
 #pads,
 .shared #buttons,
 .shared #stick {

@@ -4,8 +4,12 @@ let profiles = [],
 try {
   [profiles, active] = JSON.parse(localStorage.scProfiles || '[[],-1]');
 } catch {}
+let guestName = '';
+try {
+  guestName = localStorage.getItem('scGuestName') || '';
+} catch {}
 function nick() {
-  return profiles[active]?.[2] || 'Misafir';
+  return profiles[active]?.[2] || guestName || 'Misafir';
 }
 function saveProfiles() {
   $('profile').textContent = '♙ ' + (profiles[active]?.[2] || 'Profil');
@@ -67,6 +71,8 @@ let networkTime = 90,
   localKeys = [{}, {}];
 const idle = () => [0, 0, false, false, []];
 function disconnect() {
+  if (wire) wire.onclose = null;
+  social.leave();
   friend = '';
   role = '';
   other = chosen = -1;
@@ -89,22 +95,24 @@ function lobby() {
   training = false;
   $('level').hidden = false;
   $('lobby').hidden = false;
+  $('menu').hidden = $('full').hidden = true;
   $('fighters').innerHTML = '';
   data.forEach((d, i) => {
     let b = document.createElement('button');
-    b.textContent = d[0];
+    b.innerHTML = '<img alt="" src="./assets/hero' + i + '.webp"><span>' + d[0] + '</span>';
+    b.style.setProperty('--fighter', d[2]);
     b.style.color = d[2];
     b.onclick = () => {
       chosen = i;
-      for (let x of $('fighters').children) x.classList.toggle('on', x === b);
-      send({ pick: i, nick: nick() });
+      for (let x of $('fighters').children) x.setAttribute('aria-pressed', String(x === b));
+      social.selection();
+      if (role && !$('duoPair').hidden) send({ pick: i, nick: nick() });
       match();
     };
     $('fighters').append(b);
   });
   $('incoming').value = $('outgoing').value = '';
-  statusText('İki telefonda da farklı birer dövüşçü seçin.');
-  $('rooms').hidden = !window.SOUL_ROOM_URL;
+  social.enter();
 }
 function statusText(s) {
   $('progress').textContent = s;
@@ -144,7 +152,9 @@ function begin([a, b, r, seconds]) {
   start();
 }
 function connected() {
-  statusText('Bağlandı · Karakter seçimi bekleniyor');
+  statusText('Bağlandı · İkiniz de farklı bir dövüşçü seçince maç başlar.');
+  social.paired();
+  if (role === 'host') send({ arena });
   if (chosen >= 0) send({ pick: chosen, nick: nick() });
 }
 function receive(ev) {
@@ -168,21 +178,28 @@ function receive(ev) {
       !m.tick.every((pair) => Array.isArray(pair) && pair.length === 2 && pair.every(ok)))
   )
     return;
-  if (m.code) {
+  if (window.SOUL_ROOM_URL && role === 'host' && mode === 'menu' && /^\d{6}$/.test(m.code)) {
+    social.showRoom(m.code);
     statusText('Oda kodu  ' + m.code + ' · Arkadaşını bekliyorsun');
     return;
   }
-  if (m.ready && mode === 'menu') {
+  if (window.SOUL_ROOM_URL && m.ready && mode === 'menu') {
     connected();
     return;
   }
   if (mode === 'menu') {
+    if (role === 'guest' && Number.isInteger(m.arena) && m.arena >= 0 && m.arena < maps.length) {
+      arena = m.arena;
+      $('duoArena').value = arena;
+    }
     if (Number.isInteger(m.pick) && m.pick >= 0 && m.pick < 4) {
       other = m.pick;
       friend = String(m.nick || 'Misafir').slice(0, 12);
+      social.selection();
       match();
     }
-    if (role === 'guest' && Array.isArray(m.start)) begin(m.start);
+    // A second tap can cross the host's start packet. Use the roster the host already started.
+    if (role === 'guest' && Array.isArray(m.start) && chosen >= 0) begin(m.start);
     return;
   }
   if (role === 'guest') {
@@ -217,9 +234,11 @@ function attach(c) {
 }
 function room(host) {
   let code = $('room').value.trim().toUpperCase();
-  if (!host && !/^[A-Z0-9]{6}$/.test(code)) return statusText('6 karakterli kodu gir.');
+  if (!host && !/^[0-9]{6}$/.test(code)) return statusText('6 haneli kodu gir.');
   if (role) return statusText('Yeni bağlantı için önce Geri tuşuna bas.');
   role = host ? 'host' : 'guest';
+  social.buttons();
+  statusText(host ? 'Oda açılıyor…' : 'Odaya bağlanılıyor…');
   attach(new WebSocket(window.SOUL_ROOM_URL + '/room/' + (host ? 'new' : code)));
 }
 async function linkPeer(host) {
@@ -231,6 +250,10 @@ async function linkPeer(host) {
       return;
     }
     if (role) return statusText('Yeni bağlantı için önce Geri tuşuna bas.');
+    social.leave();
+    $('network').textContent = 'Elle eşleştirme';
+    $('pairing').hidden = true;
+    $('retryNet').hidden = true;
     let offer = host ? null : JSON.parse(atob(text));
     role = host ? 'host' : 'guest';
     let pc = (peer = new RTCPeerConnection({
@@ -363,7 +386,7 @@ function unpause() {
   clearKeys();
 }
 function together() {
-  lobby();
+  home();
   $('lobby').hidden = true;
   shared = true;
   chooseMode(0);

@@ -9,6 +9,7 @@
     content="#060d1c"
   />
   <link rel="stylesheet" href="./src/game.css" />
+  <link rel="stylesheet" href="./src/lobby.css" />
   <canvas id="screen"></canvas>
   <div id="ui">
     <section id="menu">
@@ -26,7 +27,7 @@
           <div id="heroTag"></div>
           <div id="carousel"></div>
         </aside>
-        <footer>V4.0.1　 /　 AWAKENING</footer>
+        <footer>V4.1.0　 /　 AWAKENING</footer>
       </div>
       <div id="pick" hidden>
         <button class="back" onclick="home()">‹ Ana menü</button>
@@ -47,29 +48,110 @@
         <button id="fightNow" onclick="launch()">Dövüşe başla ›</button>
       </div>
     </section>
-    <section hidden id="lobby">
-      <button onclick="home()">‹ Geri</button><button onclick="together()">Tek ekran · 2 kişi</button>
-      <h2>İki telefon</h2>
-      <div id="fighters"></div>
-      <p id="progress"></p>
-      <div id="rooms" hidden>
-        <button class="main" onclick="room(true)">Oda kur</button
-        ><input id="room" size="8" maxlength="6" placeholder="Kod" /><button onclick="room(false)">
-          Katıl
-        </button>
+    <section hidden id="lobby" aria-label="İki oyuncu">
+      <div class="duo-wrap">
+        <div class="duo-top">
+          <button onclick="home()">‹ Geri</button>
+          <h2>İKİ OYUNCU</h2>
+          <button onclick="together()">Tek ekran</button>
+        </div>
+        <div id="duo-alert" role="status">
+          <div>
+            <span id="network">Bağlanıyor…</span>
+            <div id="progress"></div>
+          </div>
+          <button hidden id="retryNet">Yeniden dene</button>
+          <button hidden id="cancelCall">Vazgeç</button>
+        </div>
+        <div id="knock" hidden role="alert">
+          <div id="knockText"></div>
+          <div>
+            <button id="decline">Reddet</button> <button class="main" id="accept">Kabul et</button>
+          </div>
+        </div>
+        <div class="duo-grid">
+          <div class="duo-card fighter-card">
+            <div class="duo-label">DÖVÜŞÇÜN</div>
+            <div id="fighters"></div>
+            <div class="duo-label" id="arenaLabel">ARENA</div>
+            <select aria-labelledby="arenaLabel" id="duoArena"></select>
+            <div id="duoPair" hidden></div>
+          </div>
+          <div class="duo-card" id="pairing">
+            <div class="duo-tabs">
+              <button id="roomsTab" aria-pressed="true">Odalar</button>
+              <button id="friendsTab" aria-pressed="false">Arkadaşlar</button>
+            </div>
+            <div id="rooms">
+              <div id="newRoom">
+                <button class="main" id="createRoom">＋　Oda kur</button>
+                <div class="duo-or">veya</div>
+                <form id="joinForm">
+                  <label for="room">Arkadaşının oda kodu</label>
+                  <div class="duo-entry">
+                    <input
+                      id="room"
+                      inputmode="numeric"
+                      maxlength="6"
+                      placeholder="6 hane"
+                      autocomplete="off"
+                      required
+                    /><button id="joinRoom">Katıl</button>
+                  </div>
+                </form>
+              </div>
+              <div hidden id="waitingRoom">
+                <div class="duo-label">ODA KODUN · 5 DAKİKA GEÇERLİ</div>
+                <output id="roomCode"></output>
+                <button class="main" id="shareRoom">Odayı paylaş</button>
+                <button id="closeRoom">Odayı kapat</button>
+              </div>
+              <p>Arenayı oda sahibi seçer. İkiniz farklı birer dövüşçü seçince maç başlar.</p>
+            </div>
+            <div id="friends" hidden>
+              <div id="savedFriends"></div>
+              <div class="duo-id">
+                <div><label>Arkadaş kodun</label><output id="myCode">…</output></div>
+                <button id="shareFriend">Paylaş</button>
+              </div>
+              <form id="friendForm">
+                <label for="friendCode">Arkadaş ekle</label>
+                <div class="duo-entry">
+                  <input
+                    id="friendCode"
+                    autocapitalize="characters"
+                    autocomplete="off"
+                    maxlength="8"
+                    placeholder="8 karakter"
+                    required
+                  /><button id="addFriend">İstek gönder</button>
+                </div>
+              </form>
+              <p>İkiniz de İki Oyuncu ekranını açık tutun. Arkadaşlar bu tarayıcıya kaydedilir.</p>
+              <div id="guestField">
+                <label for="guestName">Görünen adın</label>
+                <input id="guestName" maxlength="12" placeholder="Misafir" autocomplete="off" />
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="duo-foot">
+          Eşleşme için PeerJS kullanılır. Bağlantı kurulurken ağ adresin diğer oyuncuyla paylaşılabilir.
+          Yalnızca tanıdığın kişileri kabul et.
+        </div>
+        <details id="manual">
+          <summary>Alternatif bağlantı · Elle eşleştir</summary>
+          <p>Bağlantı kurulamıyorsa davet ve yanıt metinlerini karşılıklı gönderin.</p>
+          <label><input type="checkbox" id="net" /> Farklı ağlar için Google STUN kullan</label>
+          <div>
+            <button onclick="linkPeer(true)">Davet oluştur</button>
+            <button onclick="copyInvite()">Kopyala</button>
+          </div>
+          <textarea readonly id="outgoing" placeholder="Göndereceğin metin"></textarea>
+          <textarea id="incoming" placeholder="Gelen davet veya yanıt"></textarea>
+          <button class="main" onclick="linkPeer(false)">Uygula</button>
+        </details>
       </div>
-      <p>Doğrudan bağlantı · Aynı Wi-Fi için kutuyu boş bırak.</p>
-      <label><input type="checkbox" id="net" /> İnternet üzerinden (Google STUN)</label>
-      <p>
-        1. oyuncu davet oluşturur. 2. oyuncu daveti yapıştırıp uygular.<br />1. oyuncu gelen yanıtı
-        yapıştırıp uygular.
-      </p>
-      <button class="main" onclick="linkPeer(true)">Davet oluştur</button
-      ><button onclick="copyInvite()">Kopyala</button>
-      <textarea readonly id="outgoing" placeholder="Göndereceğin metin"></textarea>
-      <textarea id="incoming" placeholder="Gelen davet veya yanıtı yapıştır"></textarea>
-      <button class="main" onclick="linkPeer(false)">Uygula</button>
-      <p>Metinler ağ bilgisi içerebilir. Yalnızca arkadaşınla paylaş.</p>
     </section>
     <section id="hud" hidden>
       <div id="pads"></div>

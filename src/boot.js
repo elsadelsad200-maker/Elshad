@@ -24,6 +24,7 @@ async function boot() {
       'camera',
       'controls',
       'multiplayer',
+      'social',
       'ui',
       'main',
     ].map((name) => 'src/' + name),

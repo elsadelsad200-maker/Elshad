@@ -1,4 +1,6 @@
 home();
+social.readLink();
+window.addEventListener('hashchange', social.readLink);
 let last = performance.now(),
   period = last,
   frames = 0,
@@ -12,6 +14,12 @@ function frame(now) {
   carry = cl(delta + carry - 1000 / options.fps, 0, 4);
   const dt = cl(delta / 1000, 0, 0.1);
   last = now;
+  // The lobby covers the 3D scene. Keep audio and networking alive without drawing behind it.
+  if (!$('lobby').hidden) {
+    music();
+    requestAnimationFrame(frame);
+    return;
+  }
   if (mode === 'menu' || (mode === 'fight' && !freeze)) t += dt;
   if (mode === 'fight' && (role || shared)) multiFrame(dt);
   else if (mode === 'fight') simulate(dt);
