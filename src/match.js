@@ -3,7 +3,7 @@ function beep(f,d=.12,b=50){if(!sound||muted)return;let o=sound.createOscillator
 const direction=f=>f.foe.pos.clone().sub(f.pos).normalize(),distance=f=>f.pos.distanceTo(f.foe.pos),accent=f=>data[f.id][2]
 function say(s,k='white',dur=.85){$('msg').textContent=s;$('msg').style.color=k;notice=dur}
 function event(o,d,fn){let e={o,d,left:d,fn};events.push(e);return e}
-function clearFX(){freeze=0;for(let f of [P,E])if(f){cancel(f);removeClone(f)};document.querySelectorAll(".float").forEach(o=>o.remove());events.forEach(a=>a.o.removeFromParent());events=[];clone.base.visible=false}
+function clearFX(){freeze=0;for(let f of [P,E])if(f){cancel(f);f.trail.visible=false;removeClone(f)};document.querySelectorAll(".float").forEach(o=>o.remove());events.forEach(a=>a.o.removeFromParent());events=[]}
 function reset(f){resetCombat(f);f.root.position.y=0;Object.assign(f,{parry:0,held:false,special:0,rage:0,awoken:false,air:0,vy:0,jumpCd:0,dive:false,queued:null,move:null,block:false,hp:100,en:50,run:0,stun:0,hit:0,dash:0,shield:0,guard:false,cast:0,chain:0,cd:0,bind:0,inv:0,combo:0,window:0,ult:0,u:0,i:0,velocity:new V(),dir:new V(),spin:false});f.base.visible=true}
 function home(){disconnect();clearKeys();
 mode='menu';sel=-1;streak=0;clearFX();$('menu').hidden=false;$('hud').hidden=$('modal').hidden=true;$('full').hidden=false

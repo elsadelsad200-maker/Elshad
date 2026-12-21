@@ -131,7 +131,7 @@ function shoot(f,type,damage,range){
 }
 function removeClone(f){
  if(!f.shadow)return
- burst(f.shadow.pos,accent(f));f.shadow.base.visible=false;f.shadow=null
+ burst(f.shadow.pos,accent(f));f.shadow.trail.visible=false;f.shadow.base.visible=false;f.shadow=null
 }
 function summonClone(f,damage){
  removeClone(f)
