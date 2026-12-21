@@ -1,1 +1,11 @@
-{"name":"Soul Clash V4 — Awakening","short_name":"Soul Clash","lang":"tr","start_url":"./","scope":"./","display":"fullscreen","background_color":"#060d1c","theme_color":"#060d1c","icons":[{"src":"./assets/icon.svg","type":"image/svg+xml","sizes":"any"}]}
+{
+  "name": "Soul Clash V4 — Awakening",
+  "short_name": "Soul Clash",
+  "lang": "tr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "background_color": "#060d1c",
+  "theme_color": "#060d1c",
+  "icons": [{ "src": "./assets/icon.svg", "type": "image/svg+xml", "sizes": "any" }]
+}
