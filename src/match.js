@@ -198,7 +198,8 @@ function stopGame() {
   if (mode !== 'fight') return;
   if (role || shared) {
     send({ pause: 1 });
-    pauseBoth();
+    // A guest must still consume the host's in-flight ticks until its pause acknowledgement arrives.
+    if (role !== 'guest') pauseBoth();
     return;
   }
   mode = 'pause';

@@ -49,7 +49,7 @@ onkeydown = (ev) => {
   if (ev.key === ' ') ev.preventDefault();
   if (ev.repeat) return;
   if (ev.key === 'Escape') {
-    if (mode === 'pause') $('resume').click();
+    if (mode === 'pause' && !$('resume').hidden) $('resume').click();
     else stopGame();
   } else press(ev.key.toLowerCase());
 };
