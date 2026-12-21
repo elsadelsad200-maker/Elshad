@@ -1,4 +1,5 @@
 <!doctype html><html lang=tr><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"><title>SOUL CLASH V4 — AWAKENING</title>
+<link rel="icon" href="./assets/icon.svg"><link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#060d1c">
 <link rel="stylesheet" href="./src/game.css">
 <canvas id=screen></canvas><div id=ui>
 
@@ -37,21 +38,6 @@
 <p>Metinler ağ bilgisi içerebilir. Yalnızca arkadaşınla paylaş.</p></section>
 <section id=hud hidden><div id=pads></div><div class=bar id=a></div><div class=bar id=b></div><div id=clock></div><div id=stats></div><div id=modeLabel></div><button id=trainingReset onclick="practicePanel()">Antrenman ⚙</button><div id=offscreen></div><div id=range></div><div id=msg></div><button id=pause onclick="stopGame()">Ⅱ</button><div id=stick><div id=nub></div></div><div id=buttons></div></section>
 <button id=full onclick="fullscreen()">⛶</button><section id=modal hidden><div><h2 id=title></h2><p id=info></p><button id=resume></button><button onclick="home()">Ana menü</button></div></section></div>
-<script src="./vendor/three.min.js"></script>
-<script src="./src/engine.js"></script>
-<script src="./src/rules.js"></script>
-<script src="./src/geometry.js"></script>
-<script src="./src/maps.js"></script>
-<script src="./src/fighters.js"></script>
-<script src="./src/match.js"></script>
-<script src="./src/effects.js"></script>
-<script src="./src/abilities.js"></script>
-<script src="./src/combat.js"></script>
-<script src="./src/simulation.js"></script>
-<script src="./src/camera.js"></script>
-<script src="./src/controls.js"></script>
-<script src="./src/multiplayer.js"></script>
 <div id=fps hidden></div>
-<script src="./src/ui.js"></script>
-<script src="./src/main.js"></script>
-</html>
+<section id=loading><h2>SOUL CLASH</h2>Arena hazırlanıyor…<br><progress value="0"></progress></section>
+<script src="./src/boot.js" onerror="document.getElementById('loading').innerHTML='Yükleme başarısız. Sayfayı yenile.'"></script></html>

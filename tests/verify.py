@@ -1,0 +1,87 @@
+"""Run with python tests/verify.py, with Chromium and playwright installed."""
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from threading import Thread
+import shutil
+import tempfile
+from playwright.sync_api import sync_playwright
+root = Path(__file__).resolve().parents[1]
+class Quiet(SimpleHTTPRequestHandler):
+    def log_message(self,*args): pass
+with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
+    (Path(tmp)/'Elshad').symlink_to(root,target_is_directory=True)
+    server=ThreadingHTTPServer(('127.0.0.1',0),partial(Quiet,directory=tmp))
+    Thread(target=server.serve_forever,daemon=True).start()
+    br=pw.chromium.launch(executable_path=shutil.which('chromium'),args=['--enable-unsafe-swiftshader'])
+    p=br.new_page(has_touch=True)
+    errors=[]
+    p.on('pageerror',lambda e: errors.append(str(e)))
+    p.on('response',lambda r:errors.append(r.url) if r.status>=400 else None)
+    p.on('console',lambda e:errors.append(e.text) if e.type=='error' else None)
+    p.goto(f'http://127.0.0.1:{server.server_port}/Elshad/')
+    ev=p.evaluate
+    assert not errors,errors
+    p.wait_for_selector('#loading',state='detached')
+    print('Dövüş kontrolleri',ev((root/'tests/combat.js').read_text()),flush=True)
+    ev('home();practice.en=true;options.quality=1;saveOptions()')
+    for width,height in [(360,800),(390,844),(412,915),(800,360),(844,390),(915,412),(1280,720),(1920,1080)]:
+        p.set_viewport_size({'width':width,'height':height})
+        ev("home();resize();render(0)")
+        assert ev("""()=>[...document.querySelectorAll('nav button')].every(b=>{const r=b.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&r.right<=innerWidth})""")
+        ev("chooseMode(1);sel=1;rival=2;launch();wait=0;render(0)")
+        for side in [False,True]:
+            result=ev("""left=>{
+              options.left=left;saveOptions()
+              const rects=[...document.querySelectorAll('#stick,#buttons button')].map(b=>b.getBoundingClientRect())
+              return rects.filter((r,i)=>r.top<0||r.bottom>innerHeight||r.left<0||r.right>innerWidth||rects.some((q,j)=>j<i&&q.left<r.right&&q.right>r.left&&q.top<r.bottom&&q.bottom>r.top))
+            }""",side)
+            assert not result,(width,height,result)
+        print(width,height,'sol / sağ',flush=True)
+    p.set_viewport_size({'width':800,'height':360})
+    print('Arenalar',ev("""()=>{
+      let rows=[]
+      for(let i=0;i<6;i++){
+        arena=i;start();wait=0;render(0)
+        const o=obstacles[0]
+        P.pos.copy(o.pos).multiplyScalar(.74);act(P,'i');for(let j=0;j<20;j++)step(tick)
+        if(o.hp>0||blockAt(o.pos))throw Error('siper '+i)
+        start();if(o.hp!==40)throw Error('sıfırlama')
+        rows.push([skies[i][0],renderer.info.render.calls,renderer.info.memory.geometries])
+      }
+      return rows
+    }"""),flush=True)
+    print('Maçlar',ev("""()=>{
+      let rows=[]
+      for(let i=0;i<7;i++){
+        home();chooseMode(0);sel=1;rival=2;launch();wait=0;E.pos.z=2.4
+        act(P,'u');requestMove(P,'i')
+        for(let j=0;j<80;j++)step(tick)
+        stopGame();let paused=time;simulate(.033)
+        if(mode!=='pause'||time!==paused)throw Error('duraklatma')
+        unpause();E.hp=0;step(tick)
+        if(mode!=='end'||score[0]!==1||events.length)throw Error('maç sonu')
+        $('resume').click();render(0)
+        if(P.action||P.hp!==100||E.hp!==100||P.en!==50)throw Error('rövanş')
+        rows.push([scene.children.length,renderer.info.memory.geometries,renderer.info.memory.textures])
+      }
+      return rows
+    }"""),flush=True)
+    ev("home();options.left=false;saveOptions()")
+    p.get_by_text('Antrenman',exact=True).click()
+    p.locator('#cards button').first.click()
+    p.locator('#cards button').nth(1).click()
+    p.locator('#fightNow').click()
+    p.wait_for_function("mode==='fight'&&wait<=0")
+    p.locator('[data-k=x]').click()
+    assert p.locator('[data-k=y]').is_visible()
+    p.keyboard.press('Escape')
+    assert ev("mode==='pause'")
+    p.locator('#resume').click()
+    assert ev("mode==='fight'")
+    p.reload()
+    assert ev('options.quality===1')
+    assert not errors,errors
+    print('Chromium',br.version,'OK')
+    br.close()
+    server.shutdown()

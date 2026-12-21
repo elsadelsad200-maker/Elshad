@@ -20,7 +20,7 @@ function profileMenu(){
 }
 saveProfiles()
 
-let role='',peer,wire,other=-1,chosen=-1,pending=[],remote=[0,0,false,false,[]],acc=0,shared=false,localKeys=[{},{}],online=false
+let networkTime=90,role='',peer,wire,other=-1,chosen=-1,pending=[],remote=[0,0,false,false,[]],acc=0,shared=false,localKeys=[{},{}],online=false
 const idle=()=>[0,0,false,false,[]]
 function disconnect(){friend='';
  role='';other=chosen=-1;shared=false;document.body.classList.remove('shared')
@@ -43,11 +43,11 @@ function send(msg){if(wire&&(wire.readyState==='open'||wire.readyState===1))wire
 function match(){
  if(other<0||chosen<0)return
  if(other===chosen){statusText('Aynı karakter seçildi. Biriniz değiştirin.');return}
- if(role==='host'&&mode==='menu'){let m={start:[chosen,other,arena]};send(m);begin(m.start)}
+ if(role==='host'&&mode==='menu'){let m={start:[chosen,other,arena,options.round]};send(m);begin(m.start)}
 }
-function begin([a,b,r]){
+function begin([a,b,r,seconds]){
  if(![a,b,r].every(Number.isInteger)||!heroes[a]||!heroes[b]||a===b||r<0||r>=maps.length)return
- $('lobby').hidden=true;P=heroes[a];E=heroes[b];arena=r;setArena();score=[0,0];start()
+ $('lobby').hidden=true;networkTime=[60,90,120,180].includes(seconds)?seconds:90;P=heroes[a];E=heroes[b];arena=r;setArena();score=[0,0];start()
 }
 function connected(){statusText('Bağlandı · Karakter seçimi bekleniyor');if(chosen>=0)send({pick:chosen,nick:nick()})}
 function receive(ev){
@@ -110,7 +110,7 @@ async function copyInvite(){let o=$('outgoing');o.select();try{await navigator.c
 function sample(){return [jx+Number(!!keys.d)-Number(!!keys.a),jy+Number(!!keys.s)-Number(!!keys.w),!!keys.k,!!keys.j,pending.splice(0)]}
 function duel(a,b){
  let dt=1/60
- if(freeze>0){for(let [f,list] of [[P,a[4]],[E,b[4]]])for(let key of list)requestMove(f,key);freeze=Math.max(0,freeze-dt);return}
+ if(freeze>0){for(let [f,list] of [[P,a[4]],[E,b[4]]])for(let key of list)if(typeof key==="string"&&key.length===1&&"jbluiohyngr ".includes(key))requestMove(f,key);freeze=Math.max(0,freeze-dt);return}
  if(wait>0){step(dt);return}
  time-=dt
  for(let [f,[x,z,k,j,list]] of [[P,a],[E,b]]){
@@ -140,7 +140,7 @@ function unpause(){$('modal').hidden=true;mode='fight';clearKeys()}
 function together(){lobby();$('lobby').hidden=true;shared=true;chooseMode(0);$('tip').textContent='1. oyuncu seçsin · Yatay tut'}
 for(let i of [0,1]){
  let pad=document.createElement('div');$('pads').append(pad)
- for(let [key,name] of Object.entries({back:'Uzaklaş',go:'Yaklaş',k:'Koru',j:'Vur',u:'I',i:'II',h:'Teknik',o:'Ulti',l:'Atıl',' ':'Zıpla'})){
+ for(let [key,name] of Object.entries({back:'Uzaklaş',go:'Yaklaş',k:'Koru',j:'Vur',u:'I',i:'II',h:'Teknik',o:'Ulti',b:"Ağır",y:"III",n:"IV",g:"V",r:"Uyan",l:'Atıl',' ':'Zıpla'})){
  let b=document.createElement('button');pad.append(b);b.textContent=name
  b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);let k=localKeys[i];k[key]=true;if(key.length===1&&key!=='k')(k.actions??=[]).push(key)}
  b.onlostpointercapture=b.onpointerup=b.onpointercancel=()=>localKeys[i][key]=false

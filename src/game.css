@@ -164,3 +164,4 @@ footer{position:absolute;left:5%;bottom:2%;letter-spacing:.25em;font-size:1.52vm
  #mapDesc{font-size:max(11px,2.2vmin)}
  #pause,#trainingReset,#buttons small,#buttons strong{font-size:max(10px,2vmin)}
 }
+#loading{background:#081126;padding-top:36vh;z-index:100}progress{margin:1em;accent-color:#80dfff}

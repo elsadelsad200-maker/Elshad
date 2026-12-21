@@ -125,7 +125,7 @@ function act(f,key){
  beginMove(f,f.air?'AirDash':'Dash',.34);beep(180,.15,650);return}
  if(key==='r'){
  if(f.awoken||f.hp>32)return warn('Uyanış için can en fazla 32 olmalı')
- f.awoken=true;f.rage=8;f.en=Math.min(100,f.en+25);f.inv=.56
+ voice('voices','triangle',180,530,1.2,.29);f.awoken=true;f.rage=8;f.en=Math.min(100,f.en+25);f.inv=.56
  beginMove(f,'Awakening',.55);ripple(f.pos,accent(f),4);say(rules[f.id].wake,accent(f),1.3);return}
  const skill=rules[f.id].skills[key]
  if(!skill)return
@@ -142,5 +142,5 @@ function act(f,key){
 }
 function spend(f,key){
  const s=rules[f.id].skills[key]
- f.en-=s.cost;f.cool[key]=s.cooldown;f.cast=.34;beep(360,.23,870)
+ soundSkill(f.id,key);f.en-=s.cost;f.cool[key]=s.cooldown;f.cast=.34;beep(360,.23,870)
 }
