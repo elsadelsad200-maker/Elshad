@@ -36,8 +36,8 @@
 <textarea id=incoming placeholder="Gelen davet veya yanıtı yapıştır"></textarea>
 <button class=main onclick="linkPeer(false)">Uygula</button>
 <p>Metinler ağ bilgisi içerebilir. Yalnızca arkadaşınla paylaş.</p></section>
-<section id=hud hidden><div id=pads></div><div class=bar id=a></div><div class=bar id=b></div><div id=clock></div><div id=stats></div><div id=modeLabel></div><button id=trainingReset onclick="practicePanel()">Antrenman ⚙</button><div id=offscreen></div><div id=range></div><div id=msg></div><button id=pause onclick="stopGame()">Ⅱ</button><div id=stick><div id=nub></div></div><div id=buttons></div></section>
-<button id=full onclick="fullscreen()">⛶</button><section id=modal hidden><div><h2 id=title></h2><p id=info></p><button id=resume></button><button onclick="home()">Ana menü</button></div></section></div>
+<section id=hud hidden><div id=pads></div><div class=bar id=a></div><div class=bar id=b></div><div id=clock></div><div id=stats></div><div id=modeLabel></div><button id=trainingReset onclick="practicePanel()">Antrenman ⚙</button><div id=offscreen></div><div id=range></div><div id=msg></div><button id=pause aria-label="Duraklat" onclick="stopGame()"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></svg></button><div id=stick><div id=nub></div></div><div id=buttons></div></section>
+<button id=full aria-label="Tam ekran" onclick="fullscreen()"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button><section id=modal hidden><div><h2 id=title></h2><p id=info></p><button id=resume></button><button onclick="home()">Ana menü</button></div></section></div>
 <div id=fps hidden></div>
 <section id=loading><h2>SOUL CLASH</h2>Arena hazırlanıyor…<br><progress value="0"></progress></section>
 <script src="./src/boot.js" onerror="document.getElementById('loading').innerHTML='Yükleme başarısız. Sayfayı yenile.'"></script></html>

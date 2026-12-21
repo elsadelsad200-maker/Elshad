@@ -64,7 +64,7 @@ function chooseMode(n){
  heroes.forEach((f,i)=>{
  reset(f)
  const a=data[i],b=button('cards',a[0]+'<span>'+a[1]+' · '+rules[i].weapon+'</span>',()=>{
- if(sel<0){sel=i;b.classList.add('selected');$('tip').textContent='Rakibini seç';$('versus').textContent=a[0]+'　VS　?'}
+ if(sel<0){sel=i;b.classList.add('selected');$('tip').textContent='Rakibini seç';$('versus').innerHTML='<img alt="" src="./assets/hero'+i+'.webp">'+a[0]+'　VS　?'}
  else if(i===sel){chooseMode(n)}
  else {rival=i;$('arena').disabled=false;mapScreen()}
  })
@@ -79,7 +79,7 @@ function chooseMap(i){
 function mapScreen(){
  showPanel('map')
  $('mapChoices').replaceChildren()
- skies.forEach(([name],i)=>button('mapChoices',name,()=>chooseMap(i)))
+ skies.forEach(([name],i)=>button('mapChoices','<img alt="" src="./assets/map'+i+'.webp"><span>'+name+'</span>',()=>chooseMap(i)))
  chooseMap(arena)
  $('tip').textContent=data[sel][0]+' VS '+data[rival][0]
  $('mapPanel').querySelector('h2').textContent=$('tip').textContent+'　 /　 Arena seç'
@@ -99,7 +99,7 @@ function launch(){
 function bio(i){
  feature(i)
  const r=rules[i]
- popup(data[i][0]+' · '+data[i][1],r.weapon+'　/　'+r.style+'<br>Uyanış · '+r.wake+'<div class="skills">'+r.stats.map((v,j)=>['Hız','Saldırı','Savunma','Dayanıklılık','Yakın dövüş','Uzak menzil','Teknik zorluğu'][j]+' <meter min=0 max=10 value="'+v+'"></meter> '+v).join('<br>')+'</div>'+r.moves.map(x=>x[0]).join(' · '),'Sıradaki ›',()=>bio((i+1)%4))
+ popup(data[i][0]+' · '+data[i][1],'<img class="portrait" alt="" src="./assets/hero'+i+'.webp"><br>'+r.weapon+'　/　'+r.style+'<br>Uyanış · '+r.wake+'<div class="skills">'+r.stats.map((v,j)=>['Hız','Saldırı','Savunma','Dayanıklılık','Yakın dövüş','Uzak menzil','Teknik zorluğu'][j]+' <meter min=0 max=10 value="'+v+'"></meter> '+v).join('<br>')+'</div>'+r.moves.map(x=>x[0]).join(' · '),'Sıradaki ›',()=>bio((i+1)%4))
 }
 function guide(){
  popup('Teknik rehberi','WASD · Hareket　 J · Seri vuruş　 B · Ağır / havada dalış　 K · Koru　 L · Atıl　 Boşluk · Zıpla　 R · Uyanış (32 can ve altı)　 Esc · Mola<br>Son 180 ms içinde koru. Zincirden sonra basıncı önceden gir. Çember kapanmadan dışarı çık veya Kaito’ya vur. Mobilde II ile teknik grubunu değiştir.<br><br>Teknik · Enerji / Bekleme (sn)'+rules.map((r,i)=>'<h3 style="color:'+data[i][2]+'">'+data[i][0]+'　 /　'+r.wake+'</h3>'+r.moves.map(([name,cost,cd],j)=>skillKeys[j].toUpperCase()+' · '+name+'　'+cost+' / '+cd).join('<br>')).join('')+'<br><br>Ruh Kulesi · Her zaferde güç seç. Rekor '+best+' kat. Hayatta Kalma · Rekor '+record,'Kapat',()=>{})

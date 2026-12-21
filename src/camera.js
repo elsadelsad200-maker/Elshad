@@ -40,14 +40,19 @@ camera.fov+=(43+Math.min(8,d*.45)+(P.dash?5:0)-camera.fov)*cl(dt*5)
 camera.updateProjectionMatrix();camera.lookAt(target)
 if(shared){let mid=P.pos.clone().lerp(E.pos,.5);mid.y=1;let back=Math.max(6,(d+3)*1.5/camera.aspect)
 camera.position.copy(mid).add(new V(-v.z*back,back*.38,v.x*back));camera.lookAt(mid)}
-for(let [f,id] of [[P,'a'],[E,'b']]){let bars=$(id).querySelectorAll('b');bars[0].style.width=f.hp+'%';bars[0].style.background=f.hp<25?'#ff4657':accent(f);bars[1].style.width=f.en+'%';bars[1].style.background='#ffda85'}
+for(let [f,id] of [[P,'a'],[E,'b']]){let bars=$(id).querySelectorAll('b');bars[0].style.width=f.hp+'%';bars[0].style.background=f.hp<25?'#ff4657':accent(f);bars[1].style.width=f.en+'%';bars[1].style.background='#ffda85'
+ f.lagHP=Math.max(f.hp,f.lagHP-dt*19)
+ $(id).querySelector('mark').style.width=f.lagHP+'%'
+ $(id).querySelector('output').textContent=Math.ceil(f.hp)
+ $(id).querySelector('.guard').style.width=cl(f.guardHP/(rules[f.id].stats[2]*10))*48+'%'
+}
 $('clock').textContent=training?'∞':Math.max(0,Math.ceil(time))
 $('modeLabel').textContent=(training?'ANTRENMAN':gameType===3?'KAT '+(streak+1):gameType===2?'TUR '+(streak+1)+' / 2':gameType===4?'SKOR '+streak:'RAUNT '+round)+(P.rage?' · UYANIŞ '+Math.ceil(P.rage)+' sn':'')
 $('trainingReset').hidden=!training
 paintButtons(P)
 let enemy=bodyPoint(E).project(camera)
 $('offscreen').textContent=enemy.x>1?'Rakip ›':enemy.x< -1?'‹ Rakip':''
-$('stats').textContent=training?'Hasar '+Math.round(total)+' · En iyi seri '+peak:gameType===3?'Güç +%'+power*12+' · Zırh ×'+armor:P.window>0&&P.combo>1?P.combo+' VURUŞ':''
+$('stats').textContent=training?'Hasar '+Math.round(total)+' · En iyi seri '+peak:gameType===3?'Güç +%'+power*12+' · Zırh ×'+armor:P.window>0&&P.combo>1?P.combo+' VURUŞ · '+Math.round(P.comboDamage)+' hasar':''
 let range=distance(P);$('range').textContent=range.toFixed(1)+' m　·　'+Math.floor(P.en)+' enerji'+(P.id===1?(pressureTarget(P)?'　·　Basınç menzilinde':'　·　Basınç için yaklaş'):'')
 $('range').style.color=P.id===1&&pressureTarget(P)?'#aaff95':'white'
 if((notice-=dt)<=0)$('msg').textContent=''

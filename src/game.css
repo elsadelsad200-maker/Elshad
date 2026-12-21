@@ -165,3 +165,32 @@ footer{position:absolute;left:5%;bottom:2%;letter-spacing:.25em;font-size:1.52vm
  #pause,#trainingReset,#buttons small,#buttons strong{font-size:max(10px,2vmin)}
 }
 #loading{background:#081126;padding-top:36vh;z-index:100}progress{margin:1em;accent-color:#80dfff}
+.bar img{position:absolute;left:0;top:0;height:8.7vmin;width:8.7vmin;object-fit:cover;border-bottom:2px solid currentColor;background:#121b33;clip-path:polygon(10% 0,100% 0,90% 100%,0 100%)}
+#b img{left:auto;right:0;transform:scaleX(-1)}
+#a{padding-left:9.5vmin}
+#b{padding-right:9.5vmin}
+.bar output{position:absolute;top:0;right:0;color:white;font:normal 2.9vmin Strike}
+#b output{right:auto;left:0}
+.bar i{position:relative}
+.bar b{position:relative;z-index:1}
+.bar mark{position:absolute;top:0;left:0;height:100%;background:#f9dfcc}
+#b mark{left:auto;right:0}
+.guard{height:.48vmin;background:#bcdded;margin-top:.52vmin}
+#b .guard{position:absolute;bottom:-1vmin;right:9.5vmin}
+#versus img{vertical-align:middle;width:6vmin;height:6vmin;margin-right:1vmin}
+#modal img.portrait{width:20vmin;height:20vmin}
+#mapChoices{grid-template-columns:repeat(2,min(20vmin,17vw));margin:2vh var(--edge)}
+#mapChoices button{display:grid;background:#0a1628;padding:0;overflow:hidden;box-shadow:0 5px 20px #07092055}
+#mapChoices .chosen{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+#mapChoices button img{width:100%;height:9vmin;object-fit:cover}
+#mapChoices button span{padding:.2vmin 0;font:normal max(10px,2vmin) Barlow}
+#mapChoices .chosen span{color:var(--accent)}
+#fightNow{font-family:Strike}
+@media(orientation:portrait){
+ #mapChoices{margin:6vh auto;grid-template-columns:repeat(2,39vw);gap:2vw}
+ #mapChoices button img{height:18vw}
+ #mapChoices button span{font-size:3.5vw}
+ .bar{font-size:3.45vmin}
+ .bar img{height:9vmin}
+ .bar output{font-size:3.2vmin}
+}

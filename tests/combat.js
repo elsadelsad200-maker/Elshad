@@ -3,7 +3,7 @@
  function check(label,result){if(!result)throw Error(label);report.push(label)}
  function setup(i,j,d=1.55){
  training=true;gameType=1;practice.en=false;practice.hp=false;practice.dummy=0
- P=heroes[i];E=heroes[j];start();wait=0;P.en=100;E.pos.z=4-d
+ P=heroes[i];E=heroes[j];start();wait=0;P.hp=100;P.en=100;E.pos.z=4-d
  }
  function run(n){for(let i=0;i<n;i++)step(tick)}
  for(let fps of [30,60,120]){
@@ -33,12 +33,42 @@
  setup(3,1);P.hp=40;act(P,'h');run(35);hurt(E,10);const after=P.hp;run(100);check('şifa durdu',P.hp===after&&after>30)
  setup(3,1);act(P,'i');run(130);check('klon',!P.shadow&&!P.copy.base.visible)
  for(let i=0;i<4;i++)for(let j=0;j<4;j++)if(i!==j){
- for(let key of 'jbl uiho yngr'.replace('o ','o')){
+ for(let key of 'jbl uihoyngr'){
  setup(i,j,key==='i'?1.55:2)
  P.hp=30
  act(P,key);check([i,j,key].join('/'),!!P.action)
  run(180)
  check('temizlik '+[i,j,key],!P.action&&Number.isFinite(E.hp)&&!P.shadow)
  }}
+ setup(1,0,2.4);E.pos.z+=.45;act(P,'i');run(20);check('yaklaşan basınç',E.hp===77)
+ setup(1,0);P.pos.set(0,0,11);E.pos.set(0,0,12.68);act(P,'i');run(28)
+ check('sınır basınç',E.hp===77&&E.pos.length()<=12.701)
+ setup(2,1);act(P,'i');E.pos.z=5.6;hurt(E,7);run(10);check('arkadan kesinti',!P.shield&&P.hp===93)
+ setup(1,3,6);act(P,'o');E.pos.x+=4;run(130);check('kaçan ulti',E.hp===100&&!P.ult)
+ setup(2,1);act(P,'i');run(155);check('son adım öncesi',P.shield>0);run(1);check('son adım sonrası',!P.shield)
+ setup(3,0);act(P,'i');run(2);shoot(E,'water',12,10);run(18);check('klon vuruldu',!P.shadow&&!P.copy.base.visible)
+ for(let i=0;i<4;i++){
+ const opponent=(i+1)%4
+ setup(i,opponent)
+ keys.k=true;run(6);hurt(E,15)
+ check('tam savunma '+i,P.hp===100&&E.stun>0)
+ run(30);hurt(E,10);check('basılı savunma '+i,P.hp<100&&P.hp>=98)
+ setup(i,opponent)
+ act(P,'b');run(25)
+ check('ağır '+i,E.hp<=86&&E.down&&E.air)
+ run(68);check('kalkış '+i,!E.down&&!E.stun&&!E.air)
+ setup(i,opponent)
+ act(P,' ');run(12);act(P,'j');check('havada saldırı '+i,P.action.name==='AirAttack')
+ run(25);act(P,'l');check('hava atılışı '+i,P.airDash)
+ run(74);check('iniş '+i,P.air===0&&!P.airDash)
+ setup(i,opponent)
+ keys.j=true;run(85);keys.j=false;check('seri '+i,P.sequence>=3&&E.hp<87)
+ setup(i,opponent)
+ act(P,'u');check('maliyet '+i,P.en===100-rules[i].skills.u.cost&&P.cool.u>0)
+ setup(i,opponent)
+ P.hp=30;act(P,'r');run(50);check('uyanış '+i,P.awoken&&P.rage>0)
+ setup(i,opponent)
+ act(P,'o');run(180);check('ulti temas '+i+' '+E.hp,E.hp<100&&!P.action)
+ }
  home();return report.length
 }
