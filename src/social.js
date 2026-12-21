@@ -137,7 +137,7 @@ const social = (() => {
     $('guestName').disabled = busy;
     $('friendsTab').disabled = !!roomPeer || !!roomNumber;
     $('shareFriend').disabled = !me;
-    $('cancelCall').hidden = !session || session.incoming || !!role;
+    $('cancelCall').hidden = !session || (session.incoming && session.prompted) || !!role;
     $('duoArena').disabled = role === 'guest';
     $('manual').hidden = !!session || !!roomPeer || (!!role && !!wire);
   }
@@ -267,7 +267,7 @@ const social = (() => {
     $('duoPair').hidden = false;
     $('pairing').hidden = $('manual').hidden = true;
     $('knock').hidden = true;
-    network('Eşleştiniz');
+    network(wire?.relayed ? 'Eşleştiniz · Yedek bağlantı' : 'Eşleştiniz');
     selection();
     $('lobby').scrollTop = 0;
   }
@@ -304,7 +304,9 @@ const social = (() => {
       }, 300000);
     });
     node.on('connection', (c) => incoming(node, c));
-    node.on('error', fail);
+    node.on('error', (e) => {
+      if (e.type !== 'webrtc') fail();
+    });
     node.on('disconnected', fail);
   }
   function incoming(node, c) {
@@ -342,11 +344,18 @@ const social = (() => {
     if (kind === 'add' && list.some((x) => x.code === code))
       return statusText('Zaten arkadaşsınız. Listeden davet gönderebilirsin.');
     const target = (kind === 'room' ? roomPrefix : personPrefix) + code;
-    const c = directory.connect(target, { serialization: 'json', reliable: true, metadata: { kind } });
+    const c = directory.connect(target, {
+      serialization: 'json',
+      reliable: true,
+      metadata: { kind, bridge: encode(randomBytes(32)) },
+    });
     if (!c) return statusText('Bağlantı açılamadı. Tekrar dene.');
     connect(c, kind, false, code);
   }
-  function connect(conn, kind, incoming, code) {
+  function connect(direct, kind, incoming, code) {
+    const conn = duelTransport(direct, incoming, (message) => {
+      if (session?.conn === conn) statusText(message);
+    });
     const s = (session = {
       conn,
       kind,
@@ -356,14 +365,17 @@ const social = (() => {
       verified: false,
     });
     buttons();
-    statusText('Bağlantı kuruluyor…');
+    statusText('Doğrudan bağlantı deneniyor… İki ekranda da oyunu açık tutun.');
     const timeout = (ms, msg) => {
       clearTimeout(s.timer);
       s.timer = setTimeout(() => {
         if (s === session) finishCall(msg);
       }, ms);
     };
-    timeout(22000, 'Bağlantı kurulamadı. Farklı bir ağda tekrar dene.');
+    timeout(
+      19000,
+      'Bağlantı kurulamadı. İki telefonda da sayfayı yenileyip aynı sürümde tekrar deneyin.',
+    );
     const lost = () => {
       if (session === s) finishCall('Bağlantı kapandı. Tekrar deneyebilirsin.');
     };
@@ -371,6 +383,7 @@ const social = (() => {
     conn.on('error', lost);
     conn.on('open', () => {
       if (s !== session) return;
+      statusText((conn.relayed ? 'Yedek bağlantı kuruldu. ' : '') + 'Oyuncu doğrulanıyor…');
       conn.send({ type: 'hello', challenge: s.nonce });
     });
     conn.on('data', async (msg) => {
@@ -427,6 +440,7 @@ const social = (() => {
         if (!s.verified || !s.confirmed) return;
         if (!s.prompted) {
           s.prompted = true;
+          buttons();
           timeout(60000, 'İstek zaman aşımına uğradı.');
           if (!incoming) {
             statusText('İstek gönderildi. Karşı tarafın onayı bekleniyor.');
@@ -486,7 +500,12 @@ const social = (() => {
     const known = list.find((x) => x.code === s.entry.code);
     if (known && known.name !== friend) add(s.entry);
     role = (s.kind === 'room' ? s.incoming : !s.incoming) ? 'host' : 'guest';
-    const channel = { readyState: 'open', send: (payload) => c.send(payload), close: () => c.close() };
+    const channel = {
+      relayed: c.relayed,
+      readyState: 'open',
+      send: (payload) => c.send(payload),
+      close: () => c.close(),
+    };
     attach(channel);
     c.on('data', (payload) => {
       if (typeof payload === 'string' && payload.length <= 8192) channel.onmessage?.({ data: payload });

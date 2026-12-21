@@ -70,7 +70,15 @@ let networkTime = 90,
   shared = false,
   localKeys = [{}, {}];
 const idle = () => [0, 0, false, false, []];
+// Relay batches arrive several simulation steps at once. Spread playback across frames,
+// draining outstanding steps at state transitions so the host and guest stop together.
+const guestTicks = [];
+function playGuestTicks(count) {
+  while (count-- > 0 && guestTicks.length && mode === 'fight') duel(...guestTicks.shift());
+  if (mode !== 'fight') guestTicks.length = 0;
+}
 function disconnect() {
+  guestTicks.length = 0;
   if (wire) wire.onclose = null;
   social.leave();
   friend = '';
@@ -204,9 +212,15 @@ function receive(ev) {
   }
   if (role === 'guest') {
     if (Array.isArray(m.tick) && mode === 'fight') {
-      for (let i = 0; i < m.tick.length && i < 6 && mode === 'fight'; i++) duel(...m.tick[i]);
+      if (wire?.relayed) {
+        guestTicks.push(...m.tick.slice(0, 6));
+        if (guestTicks.length > 14) playGuestTicks(guestTicks.length - 6);
+      } else {
+        for (let i = 0; i < m.tick.length && i < 6 && mode === 'fight'; i++) duel(...m.tick[i]);
+      }
       return;
     }
+    if (m.pause || m.next) playGuestTicks(guestTicks.length);
     if (Array.isArray(m.next) && m.next.length === 2 && m.next.every((x) => x === 0 || x === 1)) {
       score = m.next;
       start();
@@ -350,7 +364,13 @@ function duel(a, b) {
 }
 function multiFrame(dt) {
   if (role === 'guest') {
-    send({ input: sample() });
+    if (wire?.relayed) {
+      acc += dt * 60;
+      const steps = Math.floor(acc);
+      acc -= steps;
+      playGuestTicks(steps + (guestTicks.length > 8 ? 1 : 0));
+    }
+    if (mode === 'fight') send({ input: sample() });
     return;
   }
   acc += dt;

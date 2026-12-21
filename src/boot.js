@@ -24,6 +24,7 @@ async function boot() {
       'camera',
       'controls',
       'multiplayer',
+      'transport',
       'social',
       'ui',
       'main',
