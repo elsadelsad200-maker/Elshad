@@ -177,6 +177,7 @@ function pose(f,t,menu=false){
  f.weapon.position.copy(hand(f,1))
  f.weapon.rotation.set(id===2?1.21:1.96-.56*sw,-sw*sign*1.5,.04+sw*sign*.65,'YXZ')
  if(menu)f.weapon.rotation.set(1.83,-.89,.14)
+ if(f.id===1&&f.sequence===1&&sw){f.arms[0][0].rotation.x=-sw*1.62;f.arms[0][1].rotation.x=-.15}
  if(f.shield){f.weapon.position.set(0,1.3,.86);f.weapon.rotation.set(0,0,t*27)}
  if(id===1)kama(f,t)
  ribbon(f)

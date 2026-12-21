@@ -71,6 +71,8 @@ function step(dt){
  resolveEvents(dt)
 }
 function resolveEvents(dt){
+ if(P.hp&&E.hp){updateSpirit(P,dt);updateSpirit(E,dt)}
+ particles(dt)
  const d=distance(P)
  if(d<1.25){
  const v=d?direction(P):new V(1,0,0)

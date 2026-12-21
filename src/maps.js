@@ -81,6 +81,9 @@ function flatten(g){
  }
  bake(g,terrain)
 }
+// Merge only immutable scenery, before attaching movable/destructible pieces.
+flatten(shrine)
+flatten(ruins)
 for(let [id,map] of maps.entries()){
  const scenery=group(map)
  if(id>=3)rod(scenery,[0x183336,0x1a1b34,0x243745][id-3],0,-.163,0,36,.32,36)

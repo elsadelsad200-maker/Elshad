@@ -58,7 +58,7 @@ function hurt(f,n,force=1,pierce=false,kind='hit'){
  a.velocity.copy(direction(f)).multiplyScalar(force*(block?1:5))
  a.hp=Math.max(training&&practice.hp?1:0,a.hp-n);floatHit(a,n,block)
  a.en=Math.min(100,a.en+n*.9);f.en=Math.min(100,f.en+(contact?0:block?2:7))
- if(!contact&&!block)impact(n)
+ if(!contact&&!block){impact(n);if(n>=15&&!options.reduced) $("screen").animate([{filter:"saturate(0.25) contrast(1.55)"},{filter:"none"}],{duration:95})}
  burst(a.pos,color,contact?5:12);beep(block?630:contact?800:170,.14,40)
  if(a.hp<=0)cancel(a)
  return !block
@@ -68,10 +68,10 @@ function melee(f,heavy){
  f.sequence=heavy?0:f.link>0?f.sequence%5+1:1
  let fin=f.sequence===5,active=heavy?.34:fin?.23:.14,span=heavy?.78:fin?.65:.34
  if(heavy&&air){f.dive=true;f.vy=-9}
- f.hit=1;f.link=heavy?0:span+.31;beep(330,.08)
+ f.hit=1;f.link=heavy||fin?0:span+.31;beep(330,.08)
  beginMove(f,heavy?'HeavyAttack':air?'AirAttack':f.sequence>1?'ComboAttack':'LightAttack',span,(s,u,at,m)=>{
  f.hit=1-u
- if(f.dive||m.done||s<active||s>active+.1)return
+ if(f.id===1&&f.sequence===4)f.chain=1.65*sin(pi*u);if(f.dive||m.done||s<active||s>active+.1)return
  let reach=r.reach+(heavy?.35:0),p=bodyPoint(f,1.25)
  // Sweep a short capsule from hilt to tip during the active window.
  for(let l=.4;l<=reach;l+=.22){
@@ -87,7 +87,7 @@ function melee(f,heavy){
  if(hurt(f,r.attack*(heavy?2:fin?1.75:1),heavy||fin?2.4:.32,false,'melee')){
  if((heavy||f.sequence===4)&&!air){a.air=.02;a.vy=7.6}
  if(fin||heavy){a.down=.52;a.stun=.52}
- if(f.id===0&&f.rage&&fin)shoot(f,'wolf',6,10)
+ if(f.id===3&&f.sequence===4&&!f.shadow)summonClone(f,3);if(f.id===0&&f.rage&&fin)shoot(f,'wolf',6,10)
  }
  return
  }
