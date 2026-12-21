@@ -281,7 +281,17 @@ function model(id, alternate = false) {
     mesh(aura, cone, a, 0.58 * sin(ang), 0, 0.55 * cos(ang), 0.042, 0.46, 0.042).rotation.z =
       0.28 * sin(ang);
   }
+  const pivot = group(root, 0, 1, 0);
+  const rig = group(pivot, 0, -1, 0);
+  for (const part of [body, legs[0][0], legs[1][0]]) rig.add(part);
+  const seam = group(weapon);
+  if (id === 1)
+    for (let i = 0; i < 12; i++)
+      mesh(seam, cone, i % 3 ? a : '#ffb236', 0.06, 0.33 + 0.104 * i, 0, 0.045, 0.25, 0.037).rotation.z =
+        -0.8;
   const f = {
+    pivot,
+    seam,
     base,
     aura,
     root,
@@ -313,7 +323,9 @@ function kama(f, time) {
     hook = f.hook,
     z = f.chain || 0;
   hook.position.copy(start);
-  hook.position.z += z;
+  // The simulated chain tip is relative to the caster, not the swinging wrist.
+  hook.position.z += z - start.z * cl(z);
+  hook.position.x *= 1 - cl(z) * 0.86;
   hook.position.x -= 0.12;
   hook.position.y += Math.min(0.32, z * 0.16);
   hook.rotation.set(0.3, z ? time * 15 : pi, z ? time * 21 : -0.2);
@@ -382,7 +394,10 @@ let heroes = data.map((_, i) => model(i));
 function pose(f, t, menu = false) {
   const id = f.id,
     run = f.run || 0,
-    swing = sin(t * [14, 12, 17, 13][id]) * run,
+    stride = sin(t * [14, 12, 17, 13][id]) * run,
+    heading = f.move?.clone().applyAxisAngle(up, -f.root.rotation.y).normalize(),
+    side = (heading?.x || 0) * run,
+    swing = stride * (heading?.z ?? 1),
     d = f.dash > 0 || f.action?.name === 'Rush';
   const attack = f.action?.name,
     sw = sin((1 - (f.hit || 0)) * pi) * (f.hit ? 1 : 0),
@@ -391,6 +406,11 @@ function pose(f, t, menu = false) {
   const bend = attack === 'JumpStart' || f.land || attack === 'Awakening';
   const crouch = bend ? 0.15 : 0,
     air = f.air > 0;
+  const roll = attack === 'Dash' ? f.action.age / f.action.duration : 0;
+  const tuck = sin(pi * roll);
+  f.pivot.rotation.x = roll ? 2 * pi * roll : 0;
+  f.pivot.position.y = 1 - 0.13 * tuck;
+  f.seam.visible = id === 1 && !!(f.rage || attack === 'Cut' || attack === 'Tornado');
   f.root.position.y = f.air || 0;
   f.aura.visible = !!(f.rage || f.ult || d || f.cast);
   if (f.aura.visible)
@@ -403,7 +423,7 @@ function pose(f, t, menu = false) {
   f.body.rotation.set(
     f.down ? -1.16 : d ? 0.71 : f.stun ? -0.31 : air ? -0.15 : run * 0.28 + 0.06 + sw * 0.16,
     sw * sign * 1.12 - [0.24, 0.36, 0.18, 0.27][id],
-    -0.08 * swing,
+    -0.08 * swing - 0.18 * side,
   );
   f.body.position.y =
     1 + sin(t * 3 + id) * 0.012 + Math.abs(swing) * 0.043 - crouch - (f.down ? 0.55 : 0);
@@ -428,7 +448,7 @@ function pose(f, t, menu = false) {
       : kick && i
         ? -kick * 1.7
         : -0.18 + s * swing * 0.85 - crouch * 3.5 + s * 0.13;
-    leg.rotation.z = s * (0.18 + sw * 0.14);
+    leg.rotation.z = s * (0.18 + sw * 0.14 + stride * side * 0.5);
     knee.rotation.x = air ? (i ? 0.48 : 1.41) : 0.32 + Math.max(0, -s * swing) * 0.94 + crouch * 6.9;
     arm.rotation.z = s * (0.21 + sw * 0.44);
     arm.rotation.x = f.guard
@@ -443,7 +463,36 @@ function pose(f, t, menu = false) {
               ? -1.5
               : -swing * 0.65 - 0.14;
     fore.rotation.x = f.guard ? -1.04 : f.shield ? -0.26 : attack === 'Pressure' && !i ? -0.09 : -0.31;
-    if (f.shield) arm.rotation.z = -s * 0.54;
+    if (tuck) {
+      leg.rotation.x -= 1.32 * tuck;
+      knee.rotation.x += 1.51 * tuck;
+      arm.rotation.x -= 0.68 * tuck;
+    }
+    if (f.shield) {
+      arm.rotation.z = -s * 0.52;
+      arm.rotation.x = -1.21;
+      fore.rotation.x = -0.36;
+    }
+    if (attack === 'Heal' && !i) {
+      arm.rotation.z = 0.43;
+      fore.rotation.x = -1.74;
+    }
+    if (attack === 'Pressure' && !i) {
+      const extend = cl(f.action.age / 0.18);
+      arm.rotation.x = -0.78 - extend * 0.49;
+      arm.rotation.z = extend * 0.35;
+      fore.rotation.x = -1.1 + extend * 1.02;
+      f.body.rotation.y = 0.39 * extend;
+      f.body.rotation.x = 0.29 * extend;
+    }
+    if (attack === 'HeavyAttack' && i) {
+      const phase = f.action.age / 0.78;
+      arm.rotation.x = -2.7 * sin(pi * cl(phase * 1.42));
+    }
+    if (attack === 'Awakening' && !i) {
+      leg.rotation.x = 0.36;
+      knee.rotation.x = 1.35;
+    }
     if (f.chain && !i) arm.rotation.x = -1.21;
     f.tails[i].rotation.x = 0.29 + (d ? 1 : run * 0.74) + 0.11 * sin(t * 5 + i);
   }
@@ -454,6 +503,12 @@ function pose(f, t, menu = false) {
     0.04 + sw * sign * 0.65,
     'YXZ',
   );
+  if (tuck) f.weapon.rotation.x += 2 * pi * roll;
+  if (attack === 'NatureCircle') {
+    f.weapon.rotation.set(pi / 2, 0.21, 0);
+  }
+  if (id === 2 && sw) f.weapon.rotation.z += sw * (f.sequence === 3 ? pi * 2 : sign * 1.38);
+  if (attack === 'Conduction') f.weapon.rotation.set(pi / 2, -0.1, 0);
   if (menu) f.weapon.rotation.set(1.83, -0.89, 0.14);
   if (f.id === 1 && f.sequence === 1 && sw) {
     f.arms[0][0].rotation.x = -sw * 1.62;
@@ -463,6 +518,8 @@ function pose(f, t, menu = false) {
     f.weapon.position.set(0, 1.3, 0.86);
     f.weapon.rotation.set(0, 0, t * 27);
   }
+  if (attack === 'Zincir' && f.action.age < 0.11)
+    f.arms[0][0].rotation.x = sin((f.action.age / 0.11) * pi);
   if (id === 1) kama(f, t);
   ribbon(f);
 }

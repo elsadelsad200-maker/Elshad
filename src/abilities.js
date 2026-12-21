@@ -22,7 +22,7 @@ function pressure(f, target, skill) {
     if (!at(0.2)) return;
     m.done = true;
     // Reservation only. Charge at contact, after the target had a chance to move.
-    if (target.hp <= 0 || surface(p, target) > skill.range || f.en < skill.cost) {
+    if (target.hp <= 0 || surface(p, target) > skill.range || f.en < skill.cost || target.inv > 0) {
       if (f === P) say('Basınç menzil dışında');
       return;
     }
@@ -49,24 +49,26 @@ function chain(f, ultimate = false) {
   let caught = false,
     initial,
     anchor;
-  const m = beginMove(
+  beginMove(
     f,
     ultimate ? 'Ultimate' : 'Zincir',
     duration,
     (age, u, at, m) => {
       const s = age / speed;
       f.chain = Math.min(1, cl((s - 0.11) / 0.26), cl((0.72 - s) / 0.34)) * length;
+      if (m.retract !== undefined) f.chain = m.retract * cl((0.72 - s) / 0.31);
       if (!caught && s >= 0.11 && s < 0.41) {
         const tip = start
           .clone()
           .addScaledVector(m.dir, f.chain)
           .setY(1.22 + f.air);
         if (blockAt(tip, 0.22)) {
+          m.retract = f.chain;
           m.age = 0.41 * speed;
           return;
         }
         if (surface(tip, a) < 0.49 && !a.inv) {
-          caught = hurt(f, ultimate ? 4 : 8, 0, ultimate);
+          caught = hurt(f, ultimate ? 4 : rules[1].skills.u.damage, 0, ultimate);
           m.age = 0.4 * speed;
           if (caught) {
             initial = a.pos.clone();
@@ -82,6 +84,8 @@ function chain(f, ultimate = false) {
         f.chain = distance(f) * cl((0.74 - s) / 0.06);
       }
       if (!ultimate) return;
+      if (caught && s > 0.77 && s < 1.21) f.hit = 1 - ((s - 0.77) % 0.15) / 0.15;
+      else f.hit = 0;
       if (!caught && s > 0.72) {
         m.age = duration;
         f.inv = 0;
@@ -90,7 +94,6 @@ function chain(f, ultimate = false) {
       if (!caught) return;
       for (let x of [0.78, 0.93, 1.08])
         if (at(x * speed) && distance(f) < 3) {
-          f.hit = 1;
           hurt(f, 4, 0);
           a.stun = 0.39;
         }
