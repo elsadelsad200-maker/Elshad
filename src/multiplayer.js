@@ -33,7 +33,7 @@ function lobby(){
  $('lobby').hidden=false;$('fighters').innerHTML=''
  data.forEach((d,i)=>{let b=document.createElement('button');b.textContent=d[0];b.style.color=d[2];b.onclick=()=>{
  chosen=i;for(let x of $('fighters').children)x.classList.toggle('on',x===b)
- send({pick:i});match()
+ send({pick:i,nick:nick()});match()
  };$('fighters').append(b)})
  $('incoming').value=$('outgoing').value='';statusText('İki telefonda da farklı birer dövüşçü seçin.')
  $("rooms").hidden=!window.SOUL_ROOM_URL
@@ -51,12 +51,12 @@ function begin([a,b,r,seconds]){
 }
 function connected(){statusText('Bağlandı · Karakter seçimi bekleniyor');if(chosen>=0)send({pick:chosen,nick:nick()})}
 function receive(ev){
- let m=JSON.parse(ev.data)
+ let m;try{m=JSON.parse(ev.data)}catch{return}if(!m||typeof m!=="object")return
  const ok=v=>Array.isArray(v)&&v.length===5&&v.slice(0,2).every(n=>Number.isFinite(n)&&Math.abs(n)<=3)&&Array.isArray(v[4])&&v[4].length<=32
  if(m.input&&!ok(m.input))return
  if(m.tick&&(!Array.isArray(m.tick)||!m.tick.every(pair=>Array.isArray(pair)&&pair.length===2&&pair.every(ok))))return
  if(m.code){statusText('Oda kodu  '+m.code+' · Arkadaşını bekliyorsun');return}
- if(m.ready){connected();return}
+ if(m.ready&&mode==="menu"){connected();return}
  if(mode==='menu'){
  if(Number.isInteger(m.pick)&&m.pick>=0&&m.pick<4){other=m.pick;friend=String(m.nick||'Misafir').slice(0,12);match()}
  if(role==='guest'&&Array.isArray(m.start))begin(m.start)
@@ -95,13 +95,13 @@ async function linkPeer(host){
  role=host?'host':'guest'
  let pc=peer=new RTCPeerConnection({iceServers:$('net').checked?[{urls:'stun:stun.l.google.com:19302'}]:[]})
  statusText('Bağlantı metni hazırlanıyor…')
- pc.onconnectionstatechange=()=>{if(pc===peer&&pc.connectionState==='failed')statusText('Bağlantı kurulamadı. Ağı kontrol et veya oda sunucusunu kullan.')}
+ pc.onconnectionstatechange=()=>{if(pc===peer&&pc.connectionState==='failed')statusText('Bağlantı kurulamadı. Ağı ve tarayıcı izinlerini kontrol et.')}
  if(host)attach(pc.createDataChannel('duel'))
  else{pc.ondatachannel=e=>{if(pc===peer){attach(e.channel);if(wire.readyState==='open')connected()}};await pc.setRemoteDescription(offer)}
  await pc.setLocalDescription(host?await pc.createOffer():await pc.createAnswer())
  await new Promise(resolve=>{if(pc.iceGatheringState==='complete')resolve();pc.onicegatheringstatechange=()=>{if(pc.iceGatheringState==='complete')resolve()};setTimeout(resolve,6500)})
  if(pc!==peer)return
- if(!pc.localDescription.sdp.includes('a=candidate:')){statusText('Tarayıcı bağlantı adresi vermedi. Geri dönüp oda sunucusunu kullan.');return}
+ if(!pc.localDescription.sdp.includes('a=candidate:')){statusText('Tarayıcı bağlantı adresi vermedi. Aynı ağda bir tarayıcıyla tekrar dene.');return}
  $('outgoing').value=btoa(JSON.stringify(pc.localDescription))
  statusText(host?'Daveti gönder. Gelen yanıtı aşağıya yapıştırıp Uygula’ya bas.':'Yanıtı davet sahibine gönder ve bekle.')
  }catch{statusText('Metni ve WebRTC desteğini kontrol et. Geri ile yeniden dene.')}
