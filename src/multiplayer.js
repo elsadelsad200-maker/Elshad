@@ -1,0 +1,148 @@
+let profiles=[],active=-1,friend=''
+try{[profiles,active]=JSON.parse(localStorage.scProfiles||'[[],-1]')}catch{}
+function nick(){return profiles[active]?.[2]||'Misafir'}
+function saveProfiles(){
+ $('profile').textContent='♙ '+(profiles[active]?.[2]||'Profil')
+ try{localStorage.scProfiles=JSON.stringify([profiles,active])}catch{}
+}
+function profileMenu(){
+ popup('Oyuncu profili','Bu tarayıcıda saklanır. Sadece görünen ad paylaşılır.<div id=names></div><input maxlength=24 id=first placeholder="Ad"><input maxlength=24 id=family placeholder="Soyad"><input maxlength=12 id=alias placeholder="Görünen ad"><div id=warn></div>','Profil oluştur',()=>{
+ let row=['first','family','alias'].map(id=>$(id).value.trim())
+ if(row.some(v=>!v)){ $('modal').hidden=false;$('warn').textContent='Üç alanı da doldur.';return}
+ active=profiles.push(row)-1;saveProfiles()
+ })
+ profiles.forEach(([a,b,c],i)=>{
+ let line=document.createElement('div'),use=document.createElement('button'),del=document.createElement('button')
+ use.textContent=a+' '+b+' · '+c;use.onclick=()=>{active=i;saveProfiles();home()}
+ del.textContent='Sil';del.onclick=()=>{if(confirm('Profil silinsin mi?')){profiles.splice(i,1);active=-1;saveProfiles();profileMenu()}}
+ line.append(use,del);$('names').append(line)
+ })
+}
+saveProfiles()
+
+let role='',peer,wire,other=-1,chosen=-1,pending=[],remote=[0,0,false,false,[]],acc=0,shared=false,localKeys=[{},{}],online=false
+const idle=()=>[0,0,false,false,[]]
+function disconnect(){friend='';
+ role='';other=chosen=-1;shared=false;document.body.classList.remove('shared')
+ if(wire){wire.onclose=wire.onmessage=null;wire.close();wire=null}
+ if(peer){peer.close();peer=null}
+ $('lobby').hidden=true
+}
+function lobby(){
+ home();gameType=0;training=false;$('type').textContent='Düello';$('level').hidden=false
+ $('lobby').hidden=false;$('fighters').innerHTML=''
+ data.forEach((d,i)=>{let b=document.createElement('button');b.textContent=d[0];b.style.color=d[2];b.onclick=()=>{
+ chosen=i;for(let x of $('fighters').children)x.classList.toggle('on',x===b)
+ send({pick:i});match()
+ };$('fighters').append(b)})
+ $('incoming').value=$('outgoing').value='';statusText('İki telefonda da farklı birer dövüşçü seçin.')
+ $('rooms').hidden=!/^https?:$/.test(location.protocol)
+}
+function statusText(s){$('progress').textContent=s}
+function send(msg){if(wire&&(wire.readyState==='open'||wire.readyState===1))wire.send(JSON.stringify(msg))}
+function match(){
+ if(other<0||chosen<0)return
+ if(other===chosen){statusText('Aynı karakter seçildi. Biriniz değiştirin.');return}
+ if(role==='host'&&mode==='menu'){let m={start:[chosen,other,arena]};send(m);begin(m.start)}
+}
+function begin([a,b,r]){
+ if(![a,b,r].every(Number.isInteger)||!heroes[a]||!heroes[b]||a===b||r<0||r>2)return
+ $('lobby').hidden=true;P=heroes[a];E=heroes[b];arena=r;setArena();score=[0,0];start()
+}
+function connected(){statusText('Bağlandı · Karakter seçimi bekleniyor');if(chosen>=0)send({pick:chosen,nick:nick()})}
+function receive(ev){
+ let m=JSON.parse(ev.data)
+ const ok=v=>Array.isArray(v)&&v.length===5&&v.slice(0,2).every(n=>Number.isFinite(n)&&Math.abs(n)<=3)&&Array.isArray(v[4])&&v[4].length<=32
+ if(m.input&&!ok(m.input))return
+ if(m.tick&&(!Array.isArray(m.tick)||!m.tick.every(pair=>Array.isArray(pair)&&pair.length===2&&pair.every(ok))))return
+ if(m.code){statusText('Oda kodu  '+m.code+' · Arkadaşını bekliyorsun');return}
+ if(m.ready){connected();return}
+ if(mode==='menu'){
+ if(Number.isInteger(m.pick)&&m.pick>=0&&m.pick<4){other=m.pick;friend=String(m.nick||'Misafir').slice(0,12);match()}
+ if(role==='guest'&&Array.isArray(m.start))begin(m.start)
+ return
+ }
+ if(role==='guest'){
+ if(Array.isArray(m.tick)&&mode==='fight'){for(let i=0;i<m.tick.length&&i<6&&mode==='fight';i++)duel(...m.tick[i]);return}
+ if(Array.isArray(m.next)&&m.next.length===2&&m.next.every(x=>x===0||x===1)){score=m.next;start()}
+ if(m.pause&&mode==='fight')pauseBoth()
+ if(m.play&&mode==='pause')unpause()
+ }else{
+ if(Array.isArray(m.input)&&mode==='fight'){m.input[4]=remote[4].concat(m.input[4]).slice(-5);remote=m.input}
+ if(m.pause&&mode==='fight')stopGame()
+ }
+}
+function attach(c){
+ wire=c;c.onmessage=receive
+ c.onclose=()=>{if(wire===c){home();popup('Bağlantı kapandı','Arkadaşın ayrıldı veya bağlantı kurulamadı.','Tekrar dene',lobby)}}
+ if(peer)c.onopen=connected
+}
+function room(host){
+ let code=$('room').value.trim().toUpperCase()
+ if(!host&&!/^[A-Z0-9]{6}$/.test(code))return statusText('6 karakterli kodu gir.')
+ if(role)return statusText('Yeni bağlantı için önce Geri tuşuna bas.')
+ role=host?'host':'guest'
+ attach(new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/room/'+(host?'new':code)))
+}
+async function linkPeer(host){
+ try{
+ let text=$('incoming').value.trim()
+ if(peer&&role==='host'&&!host){
+ await peer.setRemoteDescription(JSON.parse(atob(text)));statusText('Yanıt alındı · Bağlanıyor…');return
+ }
+ if(role)return statusText('Yeni bağlantı için önce Geri tuşuna bas.')
+ let offer=host?null:JSON.parse(atob(text))
+ role=host?'host':'guest'
+ let pc=peer=new RTCPeerConnection({iceServers:$('net').checked?[{urls:'stun:stun.l.google.com:19302'}]:[]})
+ statusText('Bağlantı metni hazırlanıyor…')
+ pc.onconnectionstatechange=()=>{if(pc===peer&&pc.connectionState==='failed')statusText('Bağlantı kurulamadı. Ağı kontrol et veya oda sunucusunu kullan.')}
+ if(host)attach(pc.createDataChannel('duel'))
+ else{pc.ondatachannel=e=>{if(pc===peer){attach(e.channel);if(wire.readyState==='open')connected()}};await pc.setRemoteDescription(offer)}
+ await pc.setLocalDescription(host?await pc.createOffer():await pc.createAnswer())
+ await new Promise(resolve=>{if(pc.iceGatheringState==='complete')resolve();pc.onicegatheringstatechange=()=>{if(pc.iceGatheringState==='complete')resolve()};setTimeout(resolve,6500)})
+ if(pc!==peer)return
+ if(!pc.localDescription.sdp.includes('a=candidate:')){statusText('Tarayıcı bağlantı adresi vermedi. Geri dönüp oda sunucusunu kullan.');return}
+ $('outgoing').value=btoa(JSON.stringify(pc.localDescription))
+ statusText(host?'Daveti gönder. Gelen yanıtı aşağıya yapıştırıp Uygula’ya bas.':'Yanıtı davet sahibine gönder ve bekle.')
+ }catch{statusText('Metni ve WebRTC desteğini kontrol et. Geri ile yeniden dene.')}
+}
+async function copyInvite(){let o=$('outgoing');o.select();try{await navigator.clipboard.writeText(o.value)}catch{document.execCommand('copy')}}
+function sample(){return [jx+Number(!!keys.d)-Number(!!keys.a),jy+Number(!!keys.s)-Number(!!keys.w),!!keys.k,!!keys.j,pending.splice(0)]}
+function duel(a,b){
+ let dt=1/60
+ if(wait>0){step(dt);return}
+ time-=dt
+ for(let [f,[x,z,k,j,list]] of [[P,a],[E,b]]){
+ let v=direction(f),move=new V(-v.z*x-v.x*z,0,v.x*x-v.z*z)
+ update(f,dt,move,k)
+ for(let key of list)if(typeof key==='string'&&key.length===1&&'jluioh '.includes(key))act(f,key)
+ if(j)act(f,'j')
+ }
+ resolveEvents(dt)
+}
+function multiFrame(dt){
+ if(role==='guest'){send({input:sample()});return}
+ acc+=dt;let tick=[]
+ while(acc>=1/60&&mode==='fight'){
+ acc-=1/60
+ let pair=shared?localKeys.map(k=>[0,k.back?1:k.go?-1:0,!!k.k,!!k.j,(k.actions||[]).splice(0)]):[sample(),remote]
+ remote=[...remote.slice(0,4),[]];tick.push(pair);duel(...pair)
+ }
+ if(tick.length)send({tick})
+}
+function pauseBoth(){
+ mode='pause';clearKeys()
+ popup('Mola',role==='guest'?'Oda sahibi devam ettirebilir.':'Dövüş duraklatıldı.','Devam',()=>{send({play:1});unpause()})
+ $('resume').hidden=role==='guest'
+}
+function unpause(){$('modal').hidden=true;mode='fight';clearKeys()}
+function together(){lobby();$('lobby').hidden=true;shared=true;$('tip').textContent='1. oyuncu seçsin · Yatay tut'}
+for(let i of [0,1]){
+ let pad=document.createElement('div');$('pads').append(pad)
+ for(let [key,name] of Object.entries({back:'Uzaklaş',go:'Yaklaş',k:'Koru',j:'Vur',u:'I',i:'II',h:'Teknik',o:'Ulti',l:'Atıl',' ':'Zıpla'})){
+ let b=document.createElement('button');pad.append(b);b.textContent=name
+ b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);let k=localKeys[i];k[key]=true;if(key.length===1&&key!=='k')(k.actions??=[]).push(key)}
+ b.onlostpointercapture=b.onpointerup=b.onpointercancel=()=>localKeys[i][key]=false
+ }
+}
+
