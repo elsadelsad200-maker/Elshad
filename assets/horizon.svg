@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+<defs>
+ <linearGradient id="mist" x2="0" y2="1"><stop stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
+ <pattern id="dash" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(25)"><rect width="1" height="7" fill="white"/></pattern>
+</defs>
+<circle cx="1130" cy="357" r="277" fill="url(#mist)"/>
+<g fill="none" stroke="white"><circle cx="1130" cy="357" r="290"/><circle cx="1130" cy="357" r="302" stroke-dasharray="3 12"/><circle cx="1130" cy="357" r="377" opacity=".5"/></g>
+<path fill="url(#dash)" opacity=".48" d="M0 743L1600 95v64L0 800zM1250 0L611 900h-32l643-900z"/>
+<g fill="white"><path opacity=".5" d="M0 648l930-251-330 104 720-181-806 220 103-34zM1600 247L712 524l526-153-93 42 455-143z"/>
+<path fill="url(#mist)" opacity=".34" d="M0 740L380 530l77 30 230-126 154 119 161-199 287 237 174-91 67 20 70-110v480H0z"/>
+<path d="M0 865l829-391-119 69 236-95-436 201 97-56zM1107 704l493-240v20l-280 111 110-31z"/>
+</g></svg>

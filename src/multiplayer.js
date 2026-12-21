@@ -29,7 +29,7 @@ function disconnect(){friend='';
  $('lobby').hidden=true
 }
 function lobby(){
- home();gameType=0;training=false;$('type').textContent='Düello';$('level').hidden=false
+ home();gameType=0;training=false;$('level').hidden=false
  $('lobby').hidden=false;$('fighters').innerHTML=''
  data.forEach((d,i)=>{let b=document.createElement('button');b.textContent=d[0];b.style.color=d[2];b.onclick=()=>{
  chosen=i;for(let x of $('fighters').children)x.classList.toggle('on',x===b)
@@ -137,7 +137,7 @@ function pauseBoth(){
  $('resume').hidden=role==='guest'
 }
 function unpause(){$('modal').hidden=true;mode='fight';clearKeys()}
-function together(){lobby();$('lobby').hidden=true;shared=true;$('tip').textContent='1. oyuncu seçsin · Yatay tut'}
+function together(){lobby();$('lobby').hidden=true;shared=true;chooseMode(0);$('tip').textContent='1. oyuncu seçsin · Yatay tut'}
 for(let i of [0,1]){
  let pad=document.createElement('div');$('pads').append(pad)
  for(let [key,name] of Object.entries({back:'Uzaklaş',go:'Yaklaş',k:'Koru',j:'Vur',u:'I',i:'II',h:'Teknik',o:'Ulti',l:'Atıl',' ':'Zıpla'})){

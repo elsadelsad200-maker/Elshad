@@ -1,7 +1,7 @@
 const $=id=>document.getElementById(id),T=THREE,V=T.Vector3,pi=Math.PI,{sin,cos,random}=Math,cl=(n,a=0,b=1)=>Math.max(a,Math.min(b,n))
 let renderer=new T.WebGLRenderer({canvas:$('screen'),antialias:true,alpha:true}),scene=new T.Scene(),camera=new T.PerspectiveCamera(42,1,.05,120)
 document.body.style.background='linear-gradient(#171935,#a77b9e 37%,#ffcda6 55%,#354165)'
-function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(1.6,devicePixelRatio));renderer.setSize(innerWidth,innerHeight,false)}
+let pixelCap=1.6;function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(pixelCap,devicePixelRatio));renderer.setSize(innerWidth,innerHeight,false)}
 onresize=resize;resize()
 scene.fog=new T.FogExp2(0xb59cb6,.031)
 scene.add(new T.HemisphereLight(0xfffaff,0x929bd4,1.8))

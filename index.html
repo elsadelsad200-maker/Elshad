@@ -1,7 +1,27 @@
-<!doctype html><html lang=tr><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"><title>Soul Clash V5 • Ruh Kulesi</title>
+<!doctype html><html lang=tr><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"><title>SOUL CLASH V4 — AWAKENING</title>
 <link rel="stylesheet" href="./src/game.css">
 <canvas id=screen></canvas><div id=ui>
-<section id=menu><button id=profile onclick="profileMenu()">Profil</button><button id=mute onclick="toggleSound()">Ses açık</button><h1>SOUL <em>CLASH</em></h1><small>V5　 /　 İKİ RUH</small><div id=pick><div id=tip></div><div id=cards></div><button id=multi onclick="lobby()">2 Oyuncu</button> <button onclick="guide()">Rehber</button> <button id=type onclick="changeMode()">Düello</button> <button id=arena onclick="arena=(arena+1)%3;setArena()"></button> <button id=level onclick="difficulty()">Seviye · Normal</button> <button onclick="home()">Sıfırla</button></div></section>
+
+<section id=menu>
+<header><button id=profile onclick="profileMenu()">Profil</button><button id=mute onclick="toggleSound()">Ses açık</button></header>
+<div id=landing>
+<div id=logo><h1>SOUL <em>CLASH</em></h1><div>AWAKENING</div></div>
+<nav id=mainNav></nav>
+<aside><div id=heroTag></div><div id=carousel></div></aside>
+<footer>V4.0　 /　 AWAKENING</footer>
+</div>
+<div id=pick hidden>
+<button class=back onclick="home()">‹ Ana menü</button>
+<h2 id=tip></h2>
+<div id=versus></div>
+<div id=cards></div>
+<div id=pickActions><button id=arena onclick="mapScreen()"></button><button id=level onclick="difficulty()">Seviye · Normal</button></div>
+</div>
+<div id=mapPanel hidden><button class=back onclick="chooseMode(gameType)">‹ Karakterler</button>
+<h2>Arena seç</h2><div id=mapChoices></div><div id=mapDesc></div>
+<button onclick="chooseMap((arena+1+Math.floor(Math.random()*5))%6)">Rastgele</button>
+<button id=fightNow onclick="launch()">Dövüşe başla ›</button></div>
+</section>
 <section hidden id=lobby>
 <button onclick="home()">‹ Geri</button><button onclick="together()">Tek ekran · 2 kişi</button>
 <h2>İki telefon</h2><div id=fighters></div>
@@ -15,7 +35,7 @@
 <textarea id=incoming placeholder="Gelen davet veya yanıtı yapıştır"></textarea>
 <button class=main onclick="linkPeer(false)">Uygula</button>
 <p>Metinler ağ bilgisi içerebilir. Yalnızca arkadaşınla paylaş.</p></section>
-<section id=hud hidden><div id=pads></div><div class=bar id=a></div><div class=bar id=b></div><div id=clock></div><div id=stats></div><div id=modeLabel></div><button id=trainingReset onclick="start()">Yenile ↻</button><div id=range></div><div id=msg></div><button id=pause onclick="stopGame()">Ⅱ</button><div id=stick><div id=nub></div></div><div id=buttons></div></section>
+<section id=hud hidden><div id=pads></div><div class=bar id=a></div><div class=bar id=b></div><div id=clock></div><div id=stats></div><div id=modeLabel></div><button id=trainingReset onclick="practicePanel()">Antrenman ⚙</button><div id=offscreen></div><div id=range></div><div id=msg></div><button id=pause onclick="stopGame()">Ⅱ</button><div id=stick><div id=nub></div></div><div id=buttons></div></section>
 <button id=full onclick="fullscreen()">⛶</button><section id=modal hidden><div><h2 id=title></h2><p id=info></p><button id=resume></button><button onclick="home()">Ana menü</button></div></section></div>
 <script src="./vendor/three.min.js"></script>
 <script src="./src/engine.js"></script>
@@ -31,5 +51,7 @@
 <script src="./src/camera.js"></script>
 <script src="./src/controls.js"></script>
 <script src="./src/multiplayer.js"></script>
+<div id=fps hidden></div>
+<script src="./src/ui.js"></script>
 <script src="./src/main.js"></script>
 </html>
