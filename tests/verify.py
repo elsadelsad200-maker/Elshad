@@ -25,6 +25,10 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
     p.wait_for_selector('#loading',state='detached')
     print('Dövüş kontrolleri',ev((root/'tests/combat.js').read_text()),flush=True)
     print('Yeni modlar',ev((root/'tests/challenges.js').read_text()),flush=True)
+    for width,height in [(360,800),(800,360)]:
+        p.set_viewport_size(dict(width=width,height=height))
+        ev('resize()')
+        print('Ulti kamerası',width,ev((root/'tests/camera.js').read_text()),flush=True)
     ev('home();practice.en=true;options.quality=1;saveOptions()')
     for width,height in [(360,800),(390,844),(412,915),(800,360),(844,390),(915,412),(1280,720),(1920,1080)]:
         p.set_viewport_size({'width':width,'height':height})

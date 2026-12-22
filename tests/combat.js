@@ -128,7 +128,7 @@
           P.hp = 30;
           act(P, key);
           check([i, j, key].join('/'), !!P.action);
-          run(180);
+          run(180 + (key === 'o' ? introTicks : 0));
           check('temizlik ' + [i, j, key], !P.action && Number.isFinite(E.hp) && !P.shadow);
         }
       }
@@ -152,7 +152,7 @@
   setup(1, 3, 6);
   act(P, 'o');
   E.pos.x += 4;
-  run(130);
+  run(130 + introTicks);
   check('kaçan ulti', E.hp === 100 && !P.ult);
   setup(2, 1);
   act(P, 'i');
@@ -207,9 +207,9 @@
     check('uyanış ' + i, P.awoken && P.rage > 0);
     setup(i, opponent);
     act(P, 'o');
-    run(180);
+    run(180 + introTicks);
     check('ulti temas ' + i + ' ' + E.hp, E.hp < 100 && !P.action);
   }
   home();
   return report.length;
-}
+};

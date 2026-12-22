@@ -61,6 +61,24 @@ try:
             p.wait_for_function("mode==='fight' && gameType===5 && time===75")
             assert p.evaluate("[P.hp,E.hp,challenge.state.points]")==[100,100,[0,0]]
         print('Mühür zaferi ve rövanş iki tarafta da geçti')
+        # Guest casts Akira's chain. Only energy is supplied by the fixture.
+        for p in pages:
+            p.wait_for_function('wait<=0')
+            p.evaluate('E.en=100')
+        b.keyboard.press('o')
+        a.wait_for_selector('#ultimateTitle[data-hero="1"]')
+        a.evaluate('stopGame()')
+        b.wait_for_function("mode==='pause'")
+        cinematic=[p.evaluate("[time,E.action.intro,E.action.age,P.hp,$('ultimateTitle').textContent]") for p in pages]
+        print('Akira',cinematic)
+        assert cinematic[0]==cinematic[1] and cinematic[0][1]>0 and 'CEHENNEM' in cinematic[0][-1]
+        a.locator('#resume').click()
+        b.wait_for_function("P.hp<100 && !E.action")
+        a.evaluate('stopGame()')
+        b.wait_for_function("mode==='pause'")
+        states=[p.evaluate("[time,P.hp,E.hp,$('ultimateTitle').hidden]") for p in pages]
+        print('Ulti sonrası',states)
+        assert states[0]==states[1] and states[0][-1] and not errors
         a.evaluate('home()')
         b.wait_for_function("mode==='menu'&&role==='';".rstrip(';'))
         browser.close()
