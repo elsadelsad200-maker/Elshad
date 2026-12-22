@@ -26,7 +26,7 @@ function update(f, dt, move, guard) {
     floatHit(f, 1, false);
     burst(f.pos, '#ff7331', 4);
   }
-  if (f.air > 0) {
+  if (f.air > 0 && !isFlying(f)) {
     f.vy -= 23 * dt;
     f.air = Math.max(0, f.air + f.vy * dt);
     if (f.dive && distance(f) > 1.45) f.pos.addScaledVector(v, dt * 10);
@@ -44,18 +44,29 @@ function update(f, dt, move, guard) {
   f.guard = guard && !f.air && !f.action && !f.stun && !f.down;
   if (f.guard && !f.held) f.parry = 0.18;
   f.held = guard;
-  if (!f.guard && !f.shield) f.guardHP = Math.min(r.stats[2] * 10, f.guardHP + dt * 16);
+  if (!f.guard && !f.shield && f.action?.name !== 'AmberGuard')
+    f.guardHP = Math.min(r.stats[2] * 10, f.guardHP + dt * 16);
   f.en = training && practice.en && f === P ? 100 : Math.min(100, f.en + dt * (f.rage ? 10 : 5));
   if (!f.action) turn(f, v);
   f.run = 0;
   if (f.dash > 0) {
     f.pos.addScaledVector(f.dir, dt * (f.id === 2 ? 32 : 21));
     ripple(f.pos, accent(f), 0.64);
-  } else if (!f.stun && !f.down && !f.bind && (!f.action || f.hit || f.healing || f.shield) && !f.ult) {
+  } else if (
+    !f.stun &&
+    !f.down &&
+    !f.bind &&
+    (!f.action || f.hit || f.healing || f.shield || f.action?.name === 'Helix') &&
+    !f.ult
+  ) {
     f.run = Math.min(1, move.length());
     f.pos.addScaledVector(
       move.clone().clampLength(0, 1),
-      dt * r.speed * (f.rage ? 1.18 : 1) * (f.guard || f.healing || f.shield ? 0.3 : f.hit ? 0.48 : 1),
+      dt *
+        r.speed *
+        domainSpeed(f) *
+        (f.rage ? 1.18 : 1) *
+        (f.guard || f.healing || f.shield ? 0.3 : f.hit ? 0.48 : 1),
     );
   }
   f.pos.addScaledVector(f.velocity, dt);
@@ -63,6 +74,7 @@ function update(f, dt, move, guard) {
   constrain(f.pos);
   if (f.bind > 0 && random() < 0.3) ripple(f.pos, '#9cf566', 0.75);
   advance(f, dt);
+  domainTick(f, dt);
   f.form =
     f.action?.name ||
     (f.down
@@ -99,6 +111,7 @@ function decide() {
     let key;
     if (E.hp <= E.maxHp * 0.32 && !E.awoken) key = 'r';
     else if (E.en >= 100 && d < 10) key = 'o';
+    else if (id >= RENGA) key = domainAI(E, d, threat);
     else if (P.healing) key = 'u';
     else if (threat && l > 1 && random() < 0.25) key = 'l';
     else if (d < 2.8) {
@@ -115,7 +128,7 @@ function decide() {
     else if (id === 3 && P.bind) key = 'i';
     else if (!E.cool.u && d < 13) key = 'u';
     else key = random() < 0.5 ? 'y' : d > 7 ? 'g' : 'h';
-    if (!E.block) act(E, key);
+    if (!E.block && key) act(E, key);
     if (E.action?.name === 'Zincir') requestMove(E, 'i');
   }
   const flank = cover(E, P);

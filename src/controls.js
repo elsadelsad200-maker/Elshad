@@ -82,12 +82,16 @@ function rebuildButtons() {
     ['duel', 'hand', 'fire', 'fire', 'run', 'target'],
     ['bolt', 'shield', 'star', 'bolt', 'run', 'fight'],
     ['leaf', 'duo', 'hand', 'hand', 'duel', 'run'],
+    ['target', 'dome', 'hammer', 'orbit', 'spike', 'run'],
+    ['orbit', 'rotor', 'jump', 'run', 'bolt', 'spike'],
   ][f.id];
   const labels = [
     ['Mermi', 'Çember', 'Akıntı', 'Bıçak', 'Kayış', 'Kurt'],
     ['Zincir', 'Basınç', 'Alev', 'Kesik', 'Adım', 'Kasırga'],
     ['Küre', 'Kalkan', 'Darbe', 'İletim', 'Sonik', 'Seri'],
     ['Sarmaşık', 'Klon', 'Yenile', 'Pençe', 'Kunai', 'Hücum'],
+    ['Saha', 'Siper', 'Çekiç', 'Dönüş', 'Mızrak', 'Meteor'],
+    ['Çekirdek', 'Çark', 'Pervane', 'Voltaj', 'Ark', 'Hücum'],
   ][f.id];
   const basic = {
     ' ': ['Zıpla', 'jump'],
@@ -142,16 +146,19 @@ function paintButtons(f) {
   for (let b of $('buttons').children) {
     const k = b.dataset.k,
       skill = rules[f.id].skills[k],
-      cd = k === 'l' ? f.roll : f.cool[k] || 0;
+      dive = k === 'h' && f.action?.name === 'Helix',
+      cd = dive ? 0 : k === 'l' ? f.roll : f.cool[k] || 0;
     const need = skill?.cost || (k === 'l' ? 8 : 0);
-    const lack = f.en < need || (k === 'r' && (f.awoken || f.hp > 32));
+    const lack = (!dive && f.en < need) || (k === 'r' && (f.awoken || f.hp > 32));
     b.classList.toggle(
       'ready',
-      !lack && !cd && (k === 'o' || k === 'r' || (k === 'i' && f.id === 1 && !!pressureTarget(f))),
+      !lack &&
+        !cd &&
+        (dive || k === 'o' || k === 'r' || (k === 'i' && f.id === 1 && !!pressureTarget(f))),
     );
     b.classList.toggle('dim', lack || cd > 0);
     b.style.setProperty('--cool', cd ? (360 * cd) / (skill?.cooldown || 0.8) + 'deg' : '0deg');
-    const text = cd ? cd.toFixed(1) : need ? String(need) : '';
+    const text = dive ? 'DAL' : cd ? cd.toFixed(1) : need ? String(need) : '';
     if (b.lastChild.textContent !== text) b.lastChild.textContent = text;
   }
 }

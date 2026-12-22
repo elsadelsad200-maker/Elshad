@@ -60,14 +60,14 @@ function render(dt) {
       camera.position.set(13 * sin(t * 0.12), 9.4, 13 * cos(t * 0.12));
       camera.lookAt(0, 1.2, 0);
     } else {
-      let width = Math.max(4.9, 6 * camera.aspect),
+      let width = Math.max(7.4, 7.45 * camera.aspect),
         z = width / (0.81 * camera.aspect);
       camera.position.set(0, 1.7, z);
       camera.lookAt(0, 1.12, 0);
       heroes.forEach((f, i) => {
         f.base.visible = true;
-        f.pos.set((i - 1.5) * width * 0.216, 0, 0);
-        f.root.rotation.y = (1.5 - i) * 0.14 + sin(t * 0.8 + i) * 0.15;
+        f.pos.set((i - 2.5) * width * 0.146, 0, 0);
+        f.root.rotation.y = (2.5 - i) * 0.115 + sin(t * 0.8 + i) * 0.15;
         pose(f, t + i);
       });
     }
@@ -81,11 +81,22 @@ function render(dt) {
       q = cos(yaw),
       offset = (cin ? 4.4 : 3.3) * Math.min(1, camera.aspect),
       back = 5.4 + Math.min(2, d * 0.16) + Math.max(0, 1 - camera.aspect) * 3;
+    // Pull out far enough to see the overhead rotor and converging lances.
+    const altitude = Math.max(isFlying(P) ? P.air : 0, isFlying(E) ? E.air : 0);
+    const dome = canopy.visible ? canopy.material.uniforms.fade.value * cl(canopy.scale.x / 7) : 0;
+    back += altitude * 0.78 + 1.72 * dome;
     camera.position
       .copy(P.pos)
-      .add(new V(s * back + q * offset, cin ? 2.05 : 2.95, q * back - s * offset));
+      .add(
+        new V(
+          s * back + q * offset,
+          (cin ? 2.05 : 2.95) + altitude * 0.76 + dome * 3.3,
+          q * back - s * offset,
+        ),
+      );
     let target = P.pos.clone().lerp(E.pos, 0.41);
     target.y = 1.13 + P.air * 0.72 + E.air * 0.16 + shake * (random() - 0.5);
+    target.y += dome * 1.68 + altitude * (isFlying(P) ? 0.06 : 0.38);
     shake *= Math.exp(-dt * 13);
     if (!cin) {
       const pivot = bodyPoint(P, 1.75),
@@ -99,13 +110,15 @@ function render(dt) {
         }
       }
     }
-    camera.fov += (43 + Math.min(8, d * 0.45) + (P.dash ? 5 : 0) - camera.fov) * cl(dt * 5);
+    camera.fov +=
+      (43 + dome * 18 + altitude * 3.4 + Math.min(8, d * 0.45) + (P.dash ? 5 : 0) - camera.fov) *
+      cl(dt * 5);
     camera.updateProjectionMatrix();
     camera.lookAt(target);
     if (shared) {
       let mid = P.pos.clone().lerp(E.pos, 0.5);
-      mid.y = 1;
-      let back = Math.max(6, ((d + 3) * 1.5) / camera.aspect);
+      mid.y = 1 + altitude * 0.56 + dome * 1.5;
+      let back = Math.max(6 + altitude * 1.46 + dome * 5, ((d + 3) * 1.5) / camera.aspect);
       camera.position.copy(mid).add(new V(-v.z * back, back * 0.38, v.x * back));
       camera.lookAt(mid);
     }
@@ -153,6 +166,7 @@ function render(dt) {
       ' m　·　' +
       Math.floor(P.en) +
       ' enerji' +
+      domainStatus(P) +
       (P.id === 1 ? (pressureTarget(P) ? '　·　Basınç menzilinde' : '　·　Basınç için yaklaş') : '');
     $('range').style.color = P.id === 1 && pressureTarget(P) ? '#aaff95' : 'white';
     if ((notice -= dt) <= 0) $('msg').textContent = '';

@@ -345,6 +345,7 @@ function heal(f, n) {
   if (amount > 0) floatHit(f, -amount, false);
 }
 function ability(f, key, skill) {
+  if (f.id === RENGA || f.id === SOREN) return domainMove(f, key, skill);
   const a = f.foe,
     id = f.id,
     k = accent(f),

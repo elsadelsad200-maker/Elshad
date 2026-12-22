@@ -1334,3 +1334,18 @@ progress {
     bottom: 17vh;
   }
 }
+#cards button {min-width:0;width:auto;font-family:Strike;font-style:normal;font-weight:400}
+#cards button span{font:normal max(10px,1.85vmin)/1.15 Barlow}
+#carousel button:not(.chosen) svg{color:var(--element)}
+@media(orientation:portrait){
+  #cards{display:grid;grid-template-columns:repeat(3,1fr);gap:1vw;bottom:17vh}
+  #cards button{font-size:5.2vw;padding:.9vw 0}
+  #cards button span{font-size:min(3vw,1.45vh)}
+  #pickActions{bottom:7vh}
+  #carousel {gap:1.3vw}
+  #carousel button{width:10vw;height:10vw}
+}
+@media(orientation:landscape) and (max-height:520px) {
+  #cards button{font-size:4vmin;padding:.8vmin .3vmin}
+  #cards span{font-size:10px}
+}

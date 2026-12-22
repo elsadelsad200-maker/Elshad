@@ -61,7 +61,16 @@ function soundSkill(id, key) {
     voice('sfx', 'sine', 110, 26, 0.6, 0.8);
     return;
   }
-  voice('sfx', 'noise', [540, 1700, 7400, 450][id], [4300, 91, 213, 60][id], 0.51, 0.43);
+  voice(
+    'sfx',
+    'noise',
+    [540, 1700, 7400, 450, 820, 6500][id],
+    [4300, 91, 213, 60, 47, 850][id],
+    0.51,
+    0.43,
+  );
+  if (id === RENGA) voice('sfx', 'sine', key === 'i' ? 430 : 115, 40, 0.58, 0.6);
+  if (id === SOREN) voice('sfx', 'sawtooth', 120, key === 'h' ? 780 : 510, 0.39, 0.085);
   if (id === 2) voice('sfx', 'sawtooth', 380, 94, 0.21, 0.058);
   if (id === 1 && key === 'u')
     for (let hz of [1200, 1630, 2100]) voice('sfx', 'triangle', hz, 880, 0.26, 0.086);

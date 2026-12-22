@@ -9,6 +9,12 @@ try {
 } catch {}
 const labels = ['Düello', 'Antrenman', 'Turnuva', 'Ruh Kulesi', 'Hayatta Kalma'];
 const paths = {
+  hammer: 'M3 6l4-4 10 10-4 4zM12 10 3 19l2 2 9-9M16 4l3-2m0 5h3m-5 10 3 3',
+  rotor: 'M10 10 4 2 2 6l7 6M14 14l6 8 2-4-7-6M9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0M18 6l3 5M6 18l-3-5',
+  dome: 'M2 17a10 10 0 0 1 20 0zM7 17q5-20 10 0M2 20h20',
+  spike: 'M2 20 18 3l4 5zM11 7l7 8M3 13l5-6',
+  orbit: 'M5 12a7 7 0 1 0 14 0 7 7 0 1 0-14 0M2 16q3 6 18-8t-9 4',
+
   fight: 'M4 3l4 1 12 15-1 1L4 7zM20 3l-4 1-5 6 3 3 6-6zM8 14l-5 6m0-7 8 8m10-8-8 8',
   duel: 'M3 4l5 1 8 10-2 2L3 7zM11 19l8-8m-4 5 6 5',
   cup: 'M7 3h10v6q-5 12-10 0zM7 5H3q0 6 5 6m9-6h4q0 6-5 6m-4 4v5m-5 1h10',
@@ -32,7 +38,7 @@ const paths = {
 function icon(id) {
   return '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="' + paths[id] + '"/></svg>';
 }
-const elements = ['drop', 'fire', 'bolt', 'leaf'];
+const elements = ['drop', 'fire', 'bolt', 'leaf', 'hammer', 'rotor'];
 function button(parent, text, run, id) {
   const b = document.createElement('button');
   b.innerHTML = (id ? icon(id) : '') + text;
@@ -48,9 +54,11 @@ for (const [name, action, id] of [
   ['Ayarlar', settings, 'gear'],
 ])
   button('mainNav', name, action, id);
-data.forEach((a, i) =>
-  button('carousel', '', () => feature(i), elements[i]).setAttribute('aria-label', a[0]),
-);
+data.forEach((a, i) => {
+  const b = button('carousel', '', () => feature(i), elements[i]);
+  b.setAttribute('aria-label', a[0]);
+  b.style.setProperty('--element', a[2]);
+});
 function feature(i) {
   featured = i;
   let a = data[i];
@@ -205,15 +213,15 @@ function quick() {
   gameType = 0;
   training = false;
   sel = featured;
-  rival = (featured + 1 + Math.floor(random() * 3)) % 4;
+  rival = (featured + 1 + Math.floor(random() * (heroes.length - 1))) % heroes.length;
   arena = Math.floor(random() * maps.length);
   launch();
 }
+let semifinal = [];
 function bracket() {
-  const pair = heroes.filter((f) => f !== P && f !== E);
   return (
     '<div class="bracket">' +
-    [P, E, ...pair]
+    [P, E, ...semifinal]
       .map((f) => '<strong style="color:' + accent(f) + '">' + data[f.id][0] + '</strong>')
       .join('') +
     '</div>' +
@@ -230,8 +238,11 @@ function launch() {
   E = heroes[rival];
   score = [0, 0];
   finalist = null;
-  if (gameType === 2) popup('Yarı final', bracket(), 'Dövüşe başla', start);
-  else start();
+  if (gameType === 2) {
+    const pool = heroes.filter((f) => f !== P && f !== E);
+    semifinal = Array.from({ length: 2 }, () => pool.splice(Math.floor(random() * pool.length), 1)[0]);
+    popup('Yarı final', bracket(), 'Dövüşe başla', start);
+  } else start();
 }
 function bio(i) {
   feature(i);
@@ -269,7 +280,7 @@ function bio(i) {
       r.moves.map((x) => x[0]).join(' · ') +
       '<br><button onclick="guide()">Teknik Rehberi</button>',
     'Sıradaki ›',
-    () => bio((i + 1) % 4),
+    () => bio((i + 1) % heroes.length),
   );
 }
 function guide() {
@@ -286,6 +297,7 @@ function guide() {
             '　 /　' +
             r.wake +
             '</h3>' +
+            (r.tip ? r.tip + '<br>' : '') +
             r.moves
               .map(
                 ([name, cost, cd], j) =>

@@ -1,5 +1,5 @@
 function hairStyle(hair, id, h) {
-  const high = [0x254889, 0xfa2936, 0x51daff, 0x263445][id];
+  const high = [0x254889, 0xfa2936, 0x51daff, 0x263445, 0xff9829, 0xffed7a][id];
   sculpt(
     hair,
     h,
@@ -15,7 +15,7 @@ function hairStyle(hair, id, h) {
   for (let i = 0; i < 28; i++) {
     let a = i * 2.4,
       fore = cos(a) > 0.53,
-      raised = id === 2 || i >= (id === 3 ? 24 : 20) || (id === 1 && i % 2);
+      raised = id === 2 || (id !== SOREN && i >= (id === 3 ? 24 : 20)) || (id === 1 && i % 2);
     const l = raised
       ? 0.16 + 0.071 * cos(7 * i)
       : fore
@@ -53,8 +53,8 @@ function model(id, alternate = false) {
   const [, , a, coat, h] = data[id],
     k = alternate ? 0x726587 : coat,
     trim = id === 2 ? 0xe6efff : k,
-    tone = [0xffd1b6, 0xf2ac85, 0xffcba6, 0xecc1a8][id],
-    w = [0.318, 0.37, 0.305, 0.34][id];
+    tone = [0xffd1b6, 0xf2ac85, 0xffcba6, 0xecc1a8, 0xf8b18a, 0xffdbb8][id],
+    w = [0.318, 0.37, 0.305, 0.34, 0.39, 0.304][id];
   const shadow = ball(base, 0x101225, 0, 0.014, 0, 0.56, 0.012, 0.32);
   shadow.userData.dynamic = true;
   sculpt(body, ink, [
@@ -210,7 +210,7 @@ function model(id, alternate = false) {
     ball(fore, tone, -s * 0.056, -0.306, -0.027, 0.031, 0.049, 0.027);
     const flap = group(body, s * 0.142, 0.15, -0.144);
     tails.push(flap);
-    let len = [0.8, 0.34, 0.23, 0.94][id];
+    let len = [0.8, 0.34, 0.23, 0.94, 0.63, 0.76][id];
     for (let j = 0; j < 2; j++) {
       const panel = group(flap, s * j * 0.119, 0, j * 0.097);
       panel.rotation.z = s * (0.19 + j * 0.082);
@@ -221,13 +221,14 @@ function model(id, alternate = false) {
   }
   const weapon = group(root),
     hook = group(root);
+  const kit = arsenal(id, body, head, hair, arms, weapon);
   if (id === 2) {
     rod(weapon, steel, 0, 0, 0, 0.033, 2.67, 0.033);
     rod(weapon, ink, 0, 0, 0, 0.041, 0.58, 0.041);
     for (let s of [-1, 1])
       for (let j = 0; j < 4; j++)
         rod(weapon, j % 2 ? ink : a, 0, s * (1.32 - j * 0.058), 0, 0.048, 0.057, 0.048);
-  } else {
+  } else if (id < RENGA) {
     rod(weapon, ink, 0, 0, 0, 0.042, 0.48, 0.042);
     rod(weapon, id === 1 ? ink : 0xbc9259, 0, 0.19, 0, 0.103, 0.042, 0.103);
     for (let j = 0; j < 9; j++)
@@ -290,6 +291,7 @@ function model(id, alternate = false) {
       mesh(seam, cone, i % 3 ? a : '#ffb236', 0.06, 0.33 + 0.104 * i, 0, 0.045, 0.25, 0.037).rotation.z =
         -0.8;
   const f = {
+    kit,
     pivot,
     seam,
     base,
@@ -377,7 +379,7 @@ function ribbon(f) {
   const trail = f.trail,
     geo = trail.geometry,
     attr = geo.attributes.position;
-  if (!f.hit && !f.shield) {
+  if (f.id === SOREN || (!f.hit && !f.shield)) {
     trail.visible = false;
     return;
   }
@@ -394,7 +396,7 @@ let heroes = data.map((_, i) => model(i));
 function pose(f, t, menu = false) {
   const id = f.id,
     run = f.run || 0,
-    stride = sin(t * [14, 12, 17, 13][id]) * run,
+    stride = sin(t * [14, 12, 17, 13, 11, 18][id]) * run,
     heading = f.move?.clone().applyAxisAngle(up, -f.root.rotation.y).normalize(),
     side = (heading?.x || 0) * run,
     swing = stride * (heading?.z ?? 1),
@@ -412,7 +414,7 @@ function pose(f, t, menu = false) {
   f.pivot.position.y = 1 - 0.13 * tuck;
   f.seam.visible = id === 1 && !!(f.rage || attack === 'Cut' || attack === 'Tornado');
   f.root.position.y = f.air || 0;
-  f.aura.visible = !!(f.rage || f.ult || d || f.cast);
+  f.aura.visible = !!((f.id === SOREN && (f.voltage || f.run)) || f.rage || f.ult || d || f.cast);
   if (f.aura.visible)
     f.aura.children.forEach((o, i) => {
       let v = (i * 0.415 + t * 1.24) % 1;
@@ -422,7 +424,7 @@ function pose(f, t, menu = false) {
     });
   f.body.rotation.set(
     f.down ? -1.16 : d ? 0.71 : f.stun ? -0.31 : air ? -0.15 : run * 0.28 + 0.06 + sw * 0.16,
-    sw * sign * 1.12 - [0.24, 0.36, 0.18, 0.27][id],
+    sw * sign * 1.12 - [0.24, 0.36, 0.18, 0.27, 0.32, 0.21][id],
     -0.08 * swing - 0.18 * side,
   );
   f.body.position.y =
@@ -521,5 +523,6 @@ function pose(f, t, menu = false) {
   if (attack === 'Zincir' && f.action.age < 0.11)
     f.arms[0][0].rotation.x = sin((f.action.age / 0.11) * pi);
   if (id === 1) kama(f, t);
+  if (id >= RENGA) arsenalPose(f, t, menu);
   ribbon(f);
 }

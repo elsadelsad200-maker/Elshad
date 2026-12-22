@@ -47,6 +47,7 @@ function event(o, d, fn) {
   return e;
 }
 function clearFX() {
+  clearDomains();
   endPortrait();
   freeze = 0;
   shards.count = 0;
@@ -226,6 +227,8 @@ function stopGame() {
             'Zincirle rakibini çek. Avuç basıncı yalnızca yakında işler ve savunmayı kırar.',
             'Kalkan açıkken gelen atışları savuştur. Atıl tuşu hızını artırır.',
             'Sarmaşık rakibi sabitler. Ardından klonla saldır.',
+            rules[RENGA].tip,
+            rules[SOREN].tip,
           ][P.id] +
           '<br><br>U · ' +
           data[P.id][5] +
@@ -241,8 +244,8 @@ function ascend(choice) {
   if (choice === 0) life = Math.min(100, life + 35);
   if (choice === 1) power++;
   if (choice === 2) armor++;
-  let i = (E.id + 1) % 4;
-  E = heroes[i === P.id ? (i + 1) % 4 : i];
+  let i = (E.id + 1) % heroes.length;
+  E = heroes[i === P.id ? (i + 1) % heroes.length : i];
   start();
 }
 function finish() {
@@ -320,7 +323,7 @@ function finish() {
       'Sıradaki savaş · ' + Math.ceil(life) + ' can · ' + Math.floor(energy) + ' enerji',
       'Devam',
       () => {
-        E = heroes.filter((f) => f !== P && f !== E)[Math.floor(random() * 2)];
+        E = heroes.filter((f) => f !== P && f !== E)[Math.floor(random() * (heroes.length - 2))];
         start();
       },
     );
@@ -336,8 +339,7 @@ function finish() {
       return;
     }
     streak = 1;
-    const pair = heroes.filter((f) => f !== P && f !== E);
-    finalist = pair[random() < 0.5 ? 0 : 1];
+    finalist = semifinal[random() < 0.5 ? 0 : 1];
     popup(
       'FİNAL',
       bracket() + '<h2>' + data[P.id][0] + ' VS ' + data[finalist.id][0] + '</h2>',

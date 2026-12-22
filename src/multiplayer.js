@@ -209,7 +209,7 @@ function receive(ev) {
       arena = m.arena;
       $('duoArena').value = arena;
     }
-    if (Number.isInteger(m.pick) && m.pick >= 0 && m.pick < 4) {
+    if (Number.isInteger(m.pick) && m.pick >= 0 && m.pick < heroes.length) {
       other = m.pick;
       friend = String(m.nick || 'Misafir').slice(0, 12);
       social.selection();

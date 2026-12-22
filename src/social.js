@@ -1,7 +1,7 @@
 // Friends live in this browser. PeerJS routes calls while the lobby is open.
 // A directory ID alone is not proof of identity. Pin the full public key on acceptance.
 const social = (() => {
-  const protocolVersion = 43;
+  const protocolVersion = 44;
   const alphabet = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
   const personPrefix = 'soulclash41-player-',
     roomPrefix = 'soulclash41-room-';

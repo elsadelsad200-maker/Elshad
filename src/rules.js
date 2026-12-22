@@ -75,7 +75,47 @@ const rules = [
       ['Lanetin Son Hükmü', 100, 0, 20, 12],
     ],
   },
+  {
+    stats: [7, 10, 9, 9, 10, 7, 8],
+    speed: 5.55,
+    attack: 9.6,
+    reach: 3.02,
+    weapon: 'Dev çekiç',
+    style: 'Alan kontrolü ve yıkım',
+    wake: 'Kor Hükümdarı',
+    moves: [
+      ['Kor Sahası', 18, 8, 0, 5.6],
+      ['Kehribar Siper', 24, 7, 0, 1.55],
+      ['Fay Kıran', 26, 4.5, 21, 3.1],
+      ['Kor Yörüngesi', 23, 5, 6, 3.5],
+      ['Yer Mızrağı', 18, 3, 12, 11],
+      ['Meteor Koşusu', 25, 5, 15, 8],
+      ['Gök Kubbenin Mızrakları', 100, 0, 9, 10],
+    ],
+  },
+  {
+    stats: [10, 8, 6, 7, 9, 8, 9],
+    speed: 7.45,
+    attack: 7.5,
+    reach: 2.45,
+    weapon: 'Türbin kolu',
+    style: 'Yüksek hız ve hava saldırıları',
+    wake: 'Aşırı Yük',
+    moves: [
+      ['Volt Çekirdeği', 22, 3, 19, 2.42],
+      ['Akım Çarkı', 20, 4, 4, 2.65],
+      ['Gök Pervanesi', 25, 6, 14, 2.9],
+      ['Voltaj Koşusu', 16, 7, 0, 0],
+      ['Ark Atışı', 19, 3.5, 12, 13],
+      ['Akım Hücumu', 24, 4, 15, 7.5],
+      ['Altın Fırtına', 100, 0, 27, 12],
+    ],
+  },
 ];
+rules[RENGA].tip =
+  'Kor Sahası içinde hızlanırsın. Siper için ellerini birleştir. Ulti, kubbenin içindeki rakibe dört dalga mızrak yollar.';
+rules[SOREN].tip =
+  'Enerji harcadıkça voltajın ve hızın artar. Çekirdeği yakından kullan. Uçarken Pervane tuşuna tekrar basarak dal.';
 const shieldRule = { duration: 2.6, interval: 0.4, cap: 14, arc: 0.28 };
 const skillKeys = 'uihyngo';
 for (const [id, r] of rules.entries()) {

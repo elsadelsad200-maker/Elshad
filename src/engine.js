@@ -22,11 +22,15 @@ scene.add(new T.HemisphereLight(0xfffaff, 0x929bd4, 1.8));
 let sun = new T.DirectionalLight(0xffe1b1, 2);
 sun.position.set(6, 10, 5);
 scene.add(sun);
+const RENGA = 4,
+  SOREN = 5;
 const data = [
   ['Kaito', 'Su', '#65caff', 0x192a62, 0x202a61, 'Su atışı', 'Çember', 'Beyaz Kurt'],
   ['Akira', 'Ateş', '#ff5143', 0x722031, 0xc21d29, 'Zincir', 'Basınç', 'Kızıl Felaket'],
   ['Raizen', 'Yıldırım', '#8ceeff', 0x31456b, 0x1686f8, 'Küre', 'Kalkan', 'Gök Gürültüsü'],
   ['Kuro', 'Yeşil lanet', '#a0ff61', 0x505638, 0x161522, 'Sarmaşık', 'Klon', 'Kara Pençe'],
+  ['Renga', 'Alan hâkimiyeti', '#ff852e', 0xe45614, 0xf46213, 'Kor Sahası', 'Kehribar Siper', ''],
+  ['Soren', 'Yüksek voltaj', '#ffdf38', 0xe4a310, 0xffc535, 'Volt Çekirdeği', 'Akım Çarkı', ''],
 ];
 let mats = {},
   box = new T.BoxGeometry(),

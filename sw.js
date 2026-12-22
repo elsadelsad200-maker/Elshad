@@ -1,5 +1,5 @@
 // Keep each release complete. Activate after the previous game tabs close.
-const version = 'awakening-v4.2.1';
+const version = 'awakening-v4.3.0';
 const scope = self.registration.scope;
 const prefix = 'soul:' + scope;
 const cacheName = prefix + version;
@@ -12,7 +12,7 @@ const files = [
   './src/lobby.css',
   './src/modes.css',
   './vendor/peerjs.min.js',
-  ...'boot engine rules geometry islands maps fighters match audio effects abilities combat simulation camera controls multiplayer transport social challenges ui main'
+  ...'boot engine rules geometry islands maps arsenal fighters match audio effects domains abilities combat simulation camera controls multiplayer transport social challenges ui main'
     .split(' ')
     .map((n) => './src/' + n + '.js'),
   ...[
@@ -25,7 +25,7 @@ const files = [
   ].map((n) => './assets/' + n),
   ...[5, 6, 7].map((i) => './assets/trial' + i + '.webp'),
   ...Array.from({ length: 7 }, (_, i) => './assets/map' + i + '.webp'),
-  ...Array.from({ length: 4 }, (_, i) => './assets/hero' + i + '.webp'),
+  ...Array.from({ length: 6 }, (_, i) => './assets/hero' + i + '.webp'),
 ];
 const shell = new Set(files.map((f) => new URL(f, scope).href));
 self.addEventListener('install', (e) =>

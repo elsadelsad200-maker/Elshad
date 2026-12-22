@@ -157,7 +157,7 @@
 }
 #fighters {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, minmax(0,1fr));
   gap: 6px;
   margin-bottom: 18px;
 }
@@ -176,7 +176,7 @@
 }
 #fighters img {
   width: 100%;
-  max-width: 128px;
+  max-width: 92px;
   pointer-events: none;
 }
 #fighters span {

@@ -1,6 +1,9 @@
 function resetCombat(f) {
   Object.assign(f, {
     action: null,
+    territory: null,
+    voltage: 0,
+    nextPrint: 0,
     healing: 0,
     shield: 0,
     parry: 0,
@@ -49,7 +52,7 @@ function cancel(f) {
 }
 // Count presentation time in lockstep, outside the combat clock. Keeping the
 // timer on the action lets cancellation, KO and rematches clear it automatically.
-const introTicks = 78;
+const introTicks = 30;
 function introCaster(first = P, second = E) {
   return first?.action?.intro ? first : second?.action?.intro ? second : null;
 }
@@ -95,6 +98,16 @@ function hurt(f, n, force = 1, pierce = false, kind = 'hit') {
   const a = f.foe,
     contact = kind === 'contact';
   if (f.hp <= 0 || a.hp <= 0 || a.inv > 0 || mode !== 'fight') return false;
+  if (a.action?.name === 'AmberGuard') {
+    a.guardHP = Math.max(0, a.guardHP - n * 2);
+    if (!pierce && a.guardHP > 0) {
+      burst(a.pos, amber, 14);
+      ripple(a.pos, amber, 1.62);
+      beep(530, 0.16, 260);
+      return false;
+    }
+    breakGuard(a);
+  }
   const shield = a.shield > 0 && within(a, f.pos);
   if (a.parry > 0 && a.guard && !pierce && within(a, f.pos, -0.1)) {
     a.parry = 0;
@@ -235,6 +248,13 @@ function melee(f, heavy) {
 }
 function requestMove(f, key) {
   if (wait > 0 || mode !== 'fight' || !f.hp || !f.foe.hp) return;
+  if (f.action?.name === 'Helix' && key === 'h' && f.action.age > 0.18) {
+    if (f.action.age < f.action.duration - 0.38) {
+      f.action.exitHeight = f.air;
+      f.action.age = f.action.duration - 0.38;
+    }
+    return;
+  }
   const chain = f.action?.name === 'Zincir' && key === 'i';
   if (f.action || f.stun || f.guard || freeze > 0 || introCaster()) {
     if (chain || !f.queued?.chain) f.queued = { key, chain, ttl: chain ? 1.13 : 0.26 };
@@ -313,7 +333,14 @@ function act(f, key) {
   }
   if (f.id === 1 && 'uo'.includes(key) && distance(f) > skill.range) return warn('Zincir menzili 13 m');
   if (f.id === 3 && key === 'h' && f.hp >= f.maxHp) return warn('Canın zaten dolu');
-  if (f.bind && key === 'n' && f.id !== 3 && f.id !== 0) return;
+  if (
+    f.bind &&
+    (((f.id === 1 || f.id === 2) && key === 'n') ||
+      (f.id >= RENGA && key === 'g') ||
+      (f.id === SOREN && 'ho'.includes(key)))
+  )
+    return;
+  if (f.air && f.id === RENGA && 'hio'.includes(key)) return warn('Önce yere in');
   spend(f, key);
   ability(f, key, skill);
 }
