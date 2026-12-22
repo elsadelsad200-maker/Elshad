@@ -6,11 +6,11 @@
   }
   const calm = options.calm;
   const reduced = options.reduced;
-  for (let id = 0; id < 4; id++) {
+  for (let id = 0; id < heroes.length; id++) {
     home();
     chooseMode(1);
     sel = id;
-    rival = (id + 1) % 4;
+    rival = (id + 1) % heroes.length;
     launch();
     wait = 0;
     step(tick);
@@ -22,12 +22,12 @@
     act(P, 'o');
     const advance = () => (shared ? duel(idle(), idle()) : step(tick));
     shared = id === 1;
-    for (let i = 0; i < 78; i++) {
+    for (let i = 0; i < 30; i++) {
       assert(
         introCaster() === P && time === initial && E.hp === health && E.pos.equals(position),
         'erken isabet ' + id,
       );
-      if (i === 0 || i === 77) {
+      if (i === 0 || i === 29) {
         render(tick);
         assert(
           $('ultimateTitle').dataset.hero === String(id) && !$('ultimateTitle').hidden,
@@ -47,7 +47,7 @@
     render(tick);
     assert(!introCaster() && $('ultimateTitle').hidden && P.action.age === 0, 'arena dönüşü ' + id);
     advance();
-    assert(P.ult > 0 && P.ult < 2, 'aktif ulti ' + id);
+    assert(P.ult > 0 && P.ult < P.action.duration, 'aktif ulti ' + id);
     cancel(P);
     P.en = 100;
     act(P, 'o');

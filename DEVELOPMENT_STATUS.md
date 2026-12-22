@@ -1,10 +1,36 @@
 # SOUL CLASH V4 — AWAKENING
 
-**4.2.1 · Ulti yakın çekimleri** [Oyunu aç](https://elsadelsad200-maker.github.io/Elshad/) · [Depo](https://github.com/elsadelsad200-maker/Elshad) · [İlk sürüm](https://github.com/elsadelsad200-maker/Elshad/tree/66c6469)
+**4.3.0 · Renga ve Soren** [Oyunu aç](https://elsadelsad200-maker.github.io/Elshad/) · [Depo](https://github.com/elsadelsad200-maker/Elshad) · [İlk sürüm](https://github.com/elsadelsad200-maker/Elshad/tree/66c6469)
 
 [Ana menü](docs/menu-4.2.png) · [Mod seçimi](docs/modlar.png) · [Kalkan antrenmanı](docs/shield.png)
 
-## 4.2.1 · Ulti kamerası
+## 4.3.0 · Renga ve Soren
+
+[Gökyüzünden ve yanlardan gelen mızraklar](docs/renga.png) · [Volt Çekirdeği](docs/soren.png) · [Ulti kadrajı](docs/ulti.png)
+
+Altı karakterde de yüz yakın çekimi 30 simülasyon adımı sürüyor. Bu, 60 Hz'de 0,5 saniye. Bağlantı beklerken oyun durursa görüntü de bekler. İki telefonda da menüde **V4.3.0** görünmeli. Önceki sürüm kaldıysa açık oyun sekmelerini kapatıp yeniden açın. Arkadaşlar aynı tarayıcıda kayıtlı kalır. Yeni dövüş seçimi için protokol 44 kullanılıyor.
+
+**Antrenman** için Oyun Modları → Klasikler → Antrenman yolunu izleyin. Telefonda kitap simgeli I ve II tuşuyla teknik grubunu değiştirin. Turnuva dört kişilik kalır. Diğer yarı final için kalan dört karakterden ikisi seçilir.
+
+| Grup ve tuş | Renga | Soren |
+|---|---|---|
+| I · U | Kor Sahası, 7 saniye boyunca 5,6 m içinde %40 hız verir. | Volt Çekirdeği, kısa hamleden sonra ancak yakından vurur. |
+| I · I | Kehribar Siper, eller birleşince her yönden korur. Savunma kırıcılar veya dayanıklılığın bitmesi siperi bozar. | Akım Çarkı, ön koldaki çubuğu dört vuruş boyunca döndürür. |
+| I · H | Fay Kıran, yere çekiç indirir. Zıplayarak kaçılabilir. | Gök Pervanesi ile yön vererek uçun. Yeniden basarak erken dalın. |
+| II · Y | Kor Yörüngesi üç kez süpürür. | Voltaj Koşusu 4 saniye voltaj sağlar. |
+| II · N | Yer Mızrağı hedefi havalandırır. | Ark Atışı uzaktan vurur, siper arkasına ulaşmaz. |
+| II · G | Meteor Koşusu hızla yaklaşır. | Akım Hücumu kol çarkıyla ileri atılır. |
+| Ulti · O | Gök Kubbenin Mızrakları, 10 metrelik alanı dört dalgayla tarar. | Altın Fırtına, iki elektrik arkından sonra dalışla biter. |
+
+Renga'nın her mızrak dalgası rakibin o anki konumunu kaydeder. Yön sonradan değişmez. Havada da vurabilir. Dokuz mızrağın ortak isabeti dalga başına en çok bir kez hesaplanır. Soren özel tekniklerin enerji maliyetini geçici voltaja çevirir. Tam voltajda koşu hızı %16 artar. Sarı ayak izleri ve gövdedeki elektrik görsel geri bildirim sağlar.
+
+**Geliştirme ve doğrulama** · Önceki sürüm [fb5f69a](https://github.com/elsadelsad200-maker/Elshad/commit/fb5f69a). Ana modeller ve pozlar `src/arsenal.js`, alanlar ve uçuş `src/domains.js`, değerler `src/rules.js` içinde. Modeller mevcut eklemli 3D sistemle üretildi. Portreler oyun motorundan alındı. Menüye yeni kategori eklenmedi.
+
+- Chromium ve Playwright ile `python tests/verify.py` çalıştırılır. Altı dövüşçü, 30 sıralı eşleşme, özel tekniklerin isabet ve kaçış koşulları, 7 arena, 8 ekran ölçüsü, çoklu dokunuş, maç geçişleri, yüz kadrajı ve çevrimdışı açılış kapsanır.
+- `tests/domains.js` içinde yeni dövüşçülere özgü 53 kontrol bulunur. `tests/social.py` ile ayrı Firefox oturumlarında arkadaş daveti, oda kodu, Renga ve Soren eşleşmesi, duraklatma ve durum eşitliği hem WebRTC hem de zorlanmış yedek aktarımla denendi.
+- Gerçek telefonlarda, Safari'de ve iki farklı mobil operatörde doğrulama bekliyor. Fiziksel cihazlarda kare hızı ve rekabetçi denge ölçülmedi.
+
+## Geçmiş sürüm 4.2.1 · Ulti kamerası
 
 Dört dövüşçünün ultisinden önce baş konumunu izleyen ayrı 3D kamera 78 simülasyon adımı boyunca (1,3 saniye) yüzü ve teknik adını gösterir. Sakin kamera veya azaltılmış ışık efektleri açıkken kadraj sabittir. Çekim boyunca maç süresi, saha hedefleri ve saldırı ilerlemez. Ardından arena kamerası devreye girer. Eski sürümde Akira’nın zincirinde kamera sayacı ilerlemiyordu. Diğer ultilerde yüzün tam kadrajda kaldığı süre yaklaşık 0,2 saniyeydi. Tek ekranda ortak kamera yakın çekimin yerini alıyordu.
 

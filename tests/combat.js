@@ -120,15 +120,15 @@
   act(P, 'i');
   run(130);
   check('klon', !P.shadow && !P.copy.base.visible);
-  for (let i = 0; i < 4; i++)
-    for (let j = 0; j < 4; j++)
+  for (let i = 0; i < heroes.length; i++)
+    for (let j = 0; j < heroes.length; j++)
       if (i !== j) {
         for (let key of 'jbl uihoyngr') {
           setup(i, j, key === 'i' ? 1.55 : 2);
           P.hp = 30;
           act(P, key);
           check([i, j, key].join('/'), !!P.action);
-          run(180 + (key === 'o' ? introTicks : 0));
+          run(210 + (key === 'o' ? introTicks : 0));
           check('temizlik ' + [i, j, key], !P.action && Number.isFinite(E.hp) && !P.shadow);
         }
       }
@@ -166,8 +166,8 @@
   shoot(E, 'water', 12, 10);
   run(18);
   check('klon vuruldu', !P.shadow && !P.copy.base.visible);
-  for (let i = 0; i < 4; i++) {
-    const opponent = (i + 1) % 4;
+  for (let i = 0; i < heroes.length; i++) {
+    const opponent = (i + 1) % heroes.length;
     setup(i, opponent);
     keys.k = true;
     run(6);
@@ -207,7 +207,7 @@
     check('uyanış ' + i, P.awoken && P.rage > 0);
     setup(i, opponent);
     act(P, 'o');
-    run(180 + introTicks);
+    run(210 + introTicks);
     check('ulti temas ' + i + ' ' + E.hp, E.hp < 100 && !P.action);
   }
   home();

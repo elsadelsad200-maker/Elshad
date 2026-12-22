@@ -49,7 +49,7 @@ def pair(a, b, variant):
         for p in (a,b):
             assert bool(p.evaluate("wire.relayed")) == forced
             assert p.evaluate("Boolean(window.mqtt)") == forced
-    a.keyboard.press('u')
+    a.keyboard.press('n' if variant==5 else 'u')
     b.wait_for_function("E.hp < 100")
     if variant == 5:
         a.keyboard.down('w')
@@ -183,8 +183,8 @@ def run(browser, url, local):
         a.locator('#decline').click()
         message(b, 'reddedildi')
         assert a.locator('#roomCode').inner_text() == number
-        choose(a, 0)
-        choose(b, 2)
+        choose(a, 5)
+        choose(b, 4)
         a.locator('#duoMode').select_option('5')
         b.locator('#joinRoom').click()
         a.wait_for_selector('#accept')

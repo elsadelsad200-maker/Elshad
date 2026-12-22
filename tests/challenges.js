@@ -87,8 +87,8 @@
   advanceTicks(29);
   resolveEvents(tick);
   check(mode === 'end' && $('title').textContent === 'Berabere', 'çifte nakavt');
-  for (let i = 0; i < 4; i++) {
-    s = open(TITAN, (i + 1) % 4, i);
+  for (let i = 0; i < heroes.length; i++) {
+    s = open(TITAN, (i + 1) % heroes.length, i);
     check(s.boss === E && E.base.scale.x > 1 && E.hp === 190 && P.en === 80, 'Titan ' + i);
     E.hp -= 10;
     heal(E, 15);
@@ -129,7 +129,7 @@
       'Titan temizliği',
     );
   }
-  check(JSON.parse(localStorage.getItem(trialsKey))[TITAN].wins === 4, 'rekor');
+  check(JSON.parse(localStorage.getItem(trialsKey))[TITAN].wins === heroes.length, 'rekor');
   open(SEAL);
   shared = true;
   const before = trialRecords[SEAL].wins;

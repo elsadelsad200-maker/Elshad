@@ -25,6 +25,7 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
     p.wait_for_selector('#loading',state='detached')
     print('Dövüş kontrolleri',ev((root/'tests/combat.js').read_text()),flush=True)
     print('Yeni modlar',ev((root/'tests/challenges.js').read_text()),flush=True)
+    print('Renga ve Soren',ev((root/'tests/domains.js').read_text()),flush=True)
     for width,height in [(360,800),(800,360)]:
         p.set_viewport_size(dict(width=width,height=height))
         ev('resize()')
@@ -45,7 +46,9 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
             if($('mainNav').children.length!==5)return false
             modeMenu(); if(!fits('#modeList button'))throw Error('kartlar '+innerWidth)
             modeMenu(false);if(!fits('#modeList button'))throw Error('klasikler '+innerWidth)
-            chooseMode(TITAN);sel=0;rival=1;mapScreen()
+            chooseMode(TITAN)
+            if($('cards').children.length!==6||!fits('#cards button'))throw Error('altı dövüşçü '+innerWidth)
+            sel=0;rival=1;mapScreen()
             if(!fits('#mapChoices button,#fightNow'))throw Error('haritalar '+innerWidth)
             return true
         }"""),(width,height)
@@ -147,13 +150,13 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
     p.context.set_offline(True)
     p.reload()
     p.wait_for_selector('#loading',state='detached')
-    assert ev("mode==='menu'&&heroes.length===4")
+    assert ev("mode==='menu'&&heroes.length===6")
     for i in range(3):
         p.locator('#mainNav').get_by_text('Oyun Modları',exact=True).click()
         p.wait_for_function("[...$('modeList').querySelectorAll('img')].every(o=>o.complete&&o.naturalWidth>0)")
         p.locator('#modeList button').nth(i).click()
-        p.locator('#cards button').first.click()
-        p.locator('#cards button').nth(1).click()
+        p.locator('#cards button').nth(4).click()
+        p.locator('#cards button').nth(5).click()
         p.locator('#mapChoices button').nth(6).click()
         p.locator('#fightNow').click()
         assert ev("mode==='fight'&&arena===6&&!$('objective').hidden&&gameType==="+str(i+5))
