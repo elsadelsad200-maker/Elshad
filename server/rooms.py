@@ -6,7 +6,7 @@ from websockets.asyncio.server import serve
 from websockets.exceptions import ConnectionClosed
 
 waiting = {}
-allowed = {"pick","arena","nick","start","tick","input","next","pause","play"}
+allowed = {"pick","arena","variant","nick","start","tick","input","next","pause","play"}
 alphabet = "0123456789"
 
 async def relay(ws):

@@ -1,6 +1,7 @@
 // Friends live in this browser. PeerJS routes calls while the lobby is open.
 // A directory ID alone is not proof of identity. Pin the full public key on acceptance.
 const social = (() => {
+  const protocolVersion = 42;
   const alphabet = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
   const personPrefix = 'soulclash41-player-',
     roomPrefix = 'soulclash41-room-';
@@ -138,7 +139,7 @@ const social = (() => {
     $('friendsTab').disabled = !!roomPeer || !!roomNumber;
     $('shareFriend').disabled = !me;
     $('cancelCall').hidden = !session || (session.incoming && session.prompted) || !!role;
-    $('duoArena').disabled = role === 'guest';
+    $('duoArena').disabled = $('duoMode').disabled = role === 'guest';
     $('manual').hidden = !!session || !!roomPeer || (!!role && !!wire);
   }
   function network(text, retry = false) {
@@ -205,6 +206,8 @@ const social = (() => {
     $('room').value = $('friendCode').value = '';
     $('guestName').value = guestName;
     $('guestField').hidden = !!profiles[active];
+    $('duoMode').replaceChildren(...versusModes.map((i) => new Option(trials[i]?.name || labels[i], i)));
+    setVersusVariant(0);
     $('duoArena').replaceChildren(...skies.map(([name], i) => new Option(name, i)));
     $('duoArena').value = arena;
     tab(!!list.length, false);
@@ -384,7 +387,7 @@ const social = (() => {
     conn.on('open', () => {
       if (s !== session) return;
       statusText((conn.relayed ? 'Yedek bağlantı kuruldu. ' : '') + 'Oyuncu doğrulanıyor…');
-      conn.send({ type: 'hello', challenge: s.nonce });
+      conn.send({ type: 'hello', challenge: s.nonce, version: protocolVersion });
     });
     conn.on('data', async (msg) => {
       if (s !== session || !msg || typeof msg !== 'object') return;
@@ -405,6 +408,11 @@ const social = (() => {
           typeof msg.challenge === 'string' &&
           msg.challenge.length === 24
         ) {
+          // Older builds do not know about the extra arena or objective ticks.
+          if (kind !== 'add' && msg.version !== protocolVersion) {
+            finishCall('Sürümler farklı. İkiniz de oyunu kapatıp güncel bağlantıyı açın.', 'cancel');
+            return;
+          }
           s.answered = true;
           const name = safeNick(nick());
           const proof = await crypto.subtle.sign(signing, me.key, bytes(kind, msg.challenge, name));
@@ -571,6 +579,12 @@ const social = (() => {
     try {
       localStorage.setItem('scGuestName', guestName);
     } catch {}
+  };
+  $('duoMode').onchange = () => {
+    if (role === 'guest') return;
+    const variant = Number($('duoMode').value);
+    setVersusVariant(variant);
+    if (role === 'host' && !$('duoPair').hidden) send({ variant });
   };
   $('duoArena').onchange = () => {
     if (role === 'guest') return;

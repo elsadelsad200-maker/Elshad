@@ -340,7 +340,7 @@ function flames(p) {
   event(g, 0.51, (v) => (g.scale.y = 1.6 * sin(v * pi)));
 }
 function heal(f, n) {
-  const amount = Math.min(100 - f.hp, n);
+  const amount = Math.min(f.maxHp - f.hp, n);
   f.hp += amount;
   if (amount > 0) floatHit(f, -amount, false);
 }

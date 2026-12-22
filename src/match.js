@@ -65,6 +65,7 @@ function reset(f) {
   f.spiritCD = 0;
   f.spiritHeal = false;
   resetCombat(f);
+  f.base.scale.setScalar(1);
   f.root.position.y = 0;
   Object.assign(f, {
     parry: 0,
@@ -79,6 +80,8 @@ function reset(f) {
     move: null,
     block: false,
     hp: 100,
+    maxHp: 100,
+    size: 1,
     en: 50,
     run: 0,
     stun: 0,
@@ -143,6 +146,7 @@ function start() {
   P.root.rotation.y = pi;
   E.root.rotation.y = 0;
   round = score[0] + score[1] + 1;
+  challenge.startRound();
   clearKeys();
   $('menu').hidden = $('modal').hidden = $('full').hidden = true;
   $('hud').hidden = false;
@@ -158,7 +162,11 @@ function start() {
     $(id).innerHTML =
       data[f.id][0] +
       '　' +
-      ('◆'.repeat(score[j]) + '◇'.repeat(2 - score[j])) +
+      (trials[gameType]
+        ? gameType === TITAN && f === E
+          ? 'TİTAN'
+          : ''
+        : '◆'.repeat(score[j]) + '◇'.repeat(2 - score[j])) +
       '<i><mark></mark><b></b></i><i><b></b></i><img alt="" src="./assets/hero' +
       f.id +
       '.webp"><output></output><div class="guard"></div>';
@@ -169,15 +177,16 @@ function start() {
   }
   $('buttons').style.setProperty('--a', accent(role === 'guest' ? E : P));
   say(
-    training
-      ? 'ANTRENMAN'
-      : gameType === 3
-        ? 'KAT ' + (streak + 1)
-        : gameType === 2
-          ? 'TUR ' + (streak + 1) + ' / 2'
-          : gameType === 4
-            ? 'HAYATTA KALMA'
-            : 'RAUNT ' + round,
+    trials[gameType]?.name ||
+      (training
+        ? 'ANTRENMAN'
+        : gameType === 3
+          ? 'KAT ' + (streak + 1)
+          : gameType === 2
+            ? 'TUR ' + (streak + 1) + ' / 2'
+            : gameType === 4
+              ? 'HAYATTA KALMA'
+              : 'RAUNT ' + round),
     '#ffe7b0',
     1.3,
   );
@@ -206,21 +215,23 @@ function stopGame() {
   clearKeys();
   popup(
     'Mola',
-    '<strong>' +
-      data[P.id][0] +
-      '</strong>　' +
-      [
-        'Çember kapanana kadar darbe alma. Kurt saldırısı can da yeniler.',
-        'Zincirle rakibini çek. Avuç basıncı yalnızca yakında işler ve savunmayı kırar.',
-        'Kalkan açıkken gelen atışları savuştur. Atıl tuşu hızını artırır.',
-        'Sarmaşık rakibi sabitler. Ardından klonla saldır.',
-      ][P.id] +
-      '<br><br>U · ' +
-      data[P.id][5] +
-      '　I · ' +
-      data[P.id][6] +
-      '　O · ' +
-      data[P.id][7],
+    trials[gameType]
+      ? trials[gameType].intro + '<br><br>' + trials[gameType].tip
+      : '<strong>' +
+          data[P.id][0] +
+          '</strong>　' +
+          [
+            'Çember kapanana kadar darbe alma. Kurt saldırısı can da yeniler.',
+            'Zincirle rakibini çek. Avuç basıncı yalnızca yakında işler ve savunmayı kırar.',
+            'Kalkan açıkken gelen atışları savuştur. Atıl tuşu hızını artırır.',
+            'Sarmaşık rakibi sabitler. Ardından klonla saldır.',
+          ][P.id] +
+          '<br><br>U · ' +
+          data[P.id][5] +
+          '　I · ' +
+          data[P.id][6] +
+          '　O · ' +
+          data[P.id][7],
     'Devam et',
     () => (mode = 'fight'),
   );
@@ -234,13 +245,15 @@ function ascend(choice) {
   start();
 }
 function finish() {
+  const result = challenge.winner();
   for (let f of [P, E]) {
-    f.form = f.hp > f.foe.hp ? 'Victory' : 'Defeat';
+    f.form = (f === P ? 0 : 1) === result ? 'Victory' : 'Defeat';
     f.body.rotation.x = f.form === 'Defeat' ? 0.94 : -0.15;
     f.body.position.y = f.form === 'Defeat' ? 0.44 : 1;
     f.head.rotation.x = f.form === 'Defeat' ? 0.3 : -0.3;
   }
 
+  if (trials[gameType]) return challenge.finishRound(result);
   if (gameType === 3) {
     mode = 'end';
     let summary = 'En iyi kombo ' + peak + '   ·   Hasar ' + Math.round(total);

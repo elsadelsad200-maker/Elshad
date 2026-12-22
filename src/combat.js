@@ -98,6 +98,9 @@ function hurt(f, n, force = 1, pierce = false, kind = 'hit') {
     return false;
   }
   if (gameType === 3) n *= f === P ? 1 + 0.12 * power : (1 + 0.14 * streak) * Math.pow(0.9, armor);
+  if (gameType === SEAL) n *= trials[SEAL].damageScale;
+  if (gameType === STORM && force >= 2) force *= trials[STORM].knockback;
+  if (gameType === TITAN && a === E) force *= trials[TITAN].knockback;
   if (f.rage > 0 && !contact) n *= 1.2;
   let block = (a.guard && within(a, f.pos, -0.15)) || shield;
   if (block) {
@@ -276,7 +279,7 @@ function act(f, key) {
     return;
   }
   if (key === 'r') {
-    if (f.awoken || f.hp > 32) return warn('Uyanış için can en fazla 32 olmalı');
+    if (f.awoken || f.hp > f.maxHp * 0.32) return warn('Uyanış için can en fazla 32 olmalı');
     voice('voices', 'triangle', 180, 530, 1.2, 0.29);
     f.awoken = true;
     f.rage = 8;
@@ -298,7 +301,7 @@ function act(f, key) {
     return;
   }
   if (f.id === 1 && 'uo'.includes(key) && distance(f) > skill.range) return warn('Zincir menzili 13 m');
-  if (f.id === 3 && key === 'h' && f.hp >= 100) return warn('Canın zaten dolu');
+  if (f.id === 3 && key === 'h' && f.hp >= f.maxHp) return warn('Canın zaten dolu');
   if (f.bind && key === 'n' && f.id !== 3 && f.id !== 0) return;
   spend(f, key);
   ability(f, key, skill);

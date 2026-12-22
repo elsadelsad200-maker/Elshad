@@ -1,5 +1,5 @@
 // Keep each release complete. Activate after the previous game tabs close.
-const version = 'awakening-v4.1.1';
+const version = 'awakening-v4.2.0';
 const scope = self.registration.scope;
 const prefix = 'soul:' + scope;
 const cacheName = prefix + version;
@@ -10,8 +10,9 @@ const files = [
   './manifest.webmanifest',
   './src/game.css',
   './src/lobby.css',
+  './src/modes.css',
   './vendor/peerjs.min.js',
-  ...'boot engine rules geometry maps fighters match audio effects abilities combat simulation camera controls multiplayer transport social ui main'
+  ...'boot engine rules geometry islands maps fighters match audio effects abilities combat simulation camera controls multiplayer transport social challenges ui main'
     .split(' ')
     .map((n) => './src/' + n + '.js'),
   ...[
@@ -22,7 +23,8 @@ const files = [
     'barlow-latin-600-normal.woff2',
     'barlow-latin-ext-600-normal.woff2',
   ].map((n) => './assets/' + n),
-  ...Array.from({ length: 6 }, (_, i) => './assets/map' + i + '.webp'),
+  ...[5, 6, 7].map((i) => './assets/trial' + i + '.webp'),
+  ...Array.from({ length: 7 }, (_, i) => './assets/map' + i + '.webp'),
   ...Array.from({ length: 4 }, (_, i) => './assets/hero' + i + '.webp'),
 ];
 const shell = new Set(files.map((f) => new URL(f, scope).href));

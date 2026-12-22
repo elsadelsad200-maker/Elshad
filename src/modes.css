@@ -1,0 +1,232 @@
+#modePanel {
+  position: absolute;
+  inset: 0;
+  text-align: center;
+  overflow: auto;
+  pointer-events: auto;
+  animation: enter 0.2s ease-out;
+  padding: max(4vh, env(safe-area-inset-top)) var(--edge) var(--low);
+  background: radial-gradient(ellipse at 50% 35%, #1c3450eb, #080e22fa 65%, #040915);
+}
+#modePanel,
+#modePanel * {
+  touch-action: pan-y;
+}
+#modePanel .back {
+  position: absolute;
+  left: var(--edge);
+  top: max(3vh, env(safe-area-inset-top));
+  z-index: 1;
+}
+#modePanel h2 {
+  font: normal 6.6vmin/1 Strike;
+  margin: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
+}
+.modeTabs {
+  margin: 3vh auto 4vh;
+  width: fit-content;
+  display: flex;
+  transform: skew(-6deg);
+  background: #09122c;
+}
+#menu .modeTabs button {
+  font: normal max(13px, 2.45vmin) Barlow;
+  width: max(115px, 22vmin);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #b6c6df;
+  margin: 0;
+  padding: 1.25vmin;
+  min-height: 40px;
+}
+#menu .modeTabs [aria-pressed='true'] {
+  background: #d7faff;
+  color: #0c1a2d;
+}
+#modeList {
+  display: grid;
+  gap: 2.3vmin;
+  width: min(91vw, 139vmin);
+  margin: auto;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+#modeList button {
+  border: 0;
+  border-bottom: 0.6vmin solid var(--tint);
+  border-radius: 0;
+  padding: 0;
+  background: linear-gradient(135deg, #1b2e4a, #0e1a30);
+  text-align: left;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  transition:
+    transform 0.15s,
+    background 0.2s;
+}
+#modeList button:is(:focus-visible, :hover) {
+  background: #253d5e;
+  transform: translateY(-0.6vmin);
+}
+#modeList img {
+  width: 100%;
+  height: min(33vh, 22vw);
+  object-fit: cover;
+  clip-path: polygon(0 0, 100% 0, 100% 91%, 0 100%);
+}
+#modeList button div {
+  padding: 1.3vmin 2.4vmin 3vmin;
+}
+#modeList strong {
+  font: normal min(4.4vmin, 3.7vw)/1.1 Strike;
+  color: var(--tint);
+}
+#modeList small {
+  font-size: max(11px, 2.05vmin);
+  margin-left: 1.5vmin;
+  color: #c1d6e5;
+  white-space: nowrap;
+}
+#modeList p {
+  font: normal max(12px, 2.45vmin)/1.3 Barlow;
+  margin: 1.2vmin 0 0;
+}
+#modeList span {
+  display: block;
+  font: normal max(11px, 2.1vmin) Barlow;
+  margin-top: 1.25vmin;
+  color: #ffda8c;
+}
+#modeList.classics {
+  --tint: #a5eeff;
+  grid-template-columns: 1fr;
+  max-width: 100vmin;
+  gap: 1.2vmin;
+}
+#modeList.classics button {
+  display: grid;
+  grid-template-columns: 6vmin 32vmin 1fr;
+  align-items: center;
+  padding: 2.4vmin;
+  border: 0;
+  border-left: 0.55vmin solid var(--tint);
+}
+#modeList.classics p {
+  margin: 0;
+}
+#modeList svg {
+  color: var(--tint);
+  font-size: 3vmin;
+}
+.duo-config {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 7px 12px;
+}
+#lobby .duo-config label {
+  margin: 0;
+}
+#duoGoal {
+  color: #aedaff;
+  margin-top: 8px;
+  font-size: 14px;
+}
+.trial #range {
+  display: none;
+}
+#objective {
+  position: absolute;
+  top: 14.5%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #06122be0;
+  border-bottom: 2px solid #68f4dc;
+  padding: 0.7vmin 1.9vmin;
+  white-space: nowrap;
+  font: normal max(12px, 2.4vmin)/1.25 Barlow;
+  font-variant-numeric: tabular-nums;
+}
+#objective.danger {
+  background: #8a2031e3;
+  border-color: #ffd8c7;
+}
+@media (orientation: portrait) {
+  #modePanel h2 {
+    font-size: 9vmin;
+    margin-top: 5.5vh;
+  }
+  #modePanel .back,
+  #pick .back,
+  #mapPanel .back {
+    min-height: 38px;
+    padding: 0 3vw;
+  }
+  #modeList {
+    grid-template-columns: 1fr;
+    max-width: 58vh;
+  }
+  #modeList button {
+    flex-direction: row;
+    align-items: center;
+    border: 0;
+    border-left: 1vw solid var(--tint);
+  }
+  #modeList img {
+    width: 36%;
+    height: auto;
+    min-height: 17vh;
+    align-self: stretch;
+    clip-path: none;
+    object-position: 50% 45%;
+  }
+  #modeList button div {
+    padding: 3vw;
+    flex: 1;
+  }
+  #modeList strong {
+    font-size: min(6vw, 4.5vh);
+  }
+  #modeList p {
+    font-size: min(3.75vw, 2.45vh);
+  }
+  #modeList.classics {
+    gap: 1.5vh;
+  }
+  #modeList.classics button {
+    grid-template-columns: 10vw 1fr;
+    padding: 1.5vh 4vw;
+  }
+  #modeList.classics svg {
+    grid-row: span 2;
+    font-size: 6vw;
+  }
+  #modeList.classics p {
+    margin-top: 0.65vh;
+  }
+  #hud.trial #modeLabel {
+    top: 9%;
+  }
+  #objective {
+    top: 12%;
+    font-size: 3.4vw;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 460px) {
+  .modeTabs {
+    margin: 2vh auto 3vh;
+  }
+  #menu .modeTabs button {
+    min-height: 35px;
+  }
+  #modePanel .back,
+  #pick .back,
+  #mapPanel .back {
+    min-height: 32px;
+  }
+}

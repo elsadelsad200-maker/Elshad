@@ -97,7 +97,7 @@ function decide() {
     const threat = P.hit || P.cast || P.dash;
     E.block = !!(threat && d < 4 && random() < 0.12 + 0.15 * l);
     let key;
-    if (E.hp <= 32 && !E.awoken) key = 'r';
+    if (E.hp <= E.maxHp * 0.32 && !E.awoken) key = 'r';
     else if (E.en >= 100 && d < 10) key = 'o';
     else if (P.healing) key = 'u';
     else if (threat && l > 1 && random() < 0.25) key = 'l';
@@ -111,7 +111,7 @@ function decide() {
               ? 'b'
               : 'j';
       if (l >= 3 && P.air && !E.air) key = ' ';
-    } else if (id === 3 && E.hp < 62 && !E.cool.h) key = 'h';
+    } else if (id === 3 && E.hp < E.maxHp * 0.62 && !E.cool.h) key = 'h';
     else if (id === 3 && P.bind) key = 'i';
     else if (!E.cool.u && d < 13) key = 'u';
     else key = random() < 0.5 ? 'y' : d > 7 ? 'g' : 'h';
@@ -127,10 +127,12 @@ function decide() {
         ? -0.44
         : 0;
   return [
-    v
-      .clone()
-      .multiplyScalar(forward)
-      .add(new V(v.z, 0, -v.x).multiplyScalar(flank ? 1 : side)),
+    challenge.steer(
+      v
+        .clone()
+        .multiplyScalar(forward)
+        .add(new V(v.z, 0, -v.x).multiplyScalar(flank ? 1 : side)),
+    ),
     E.block,
   ];
 }
@@ -147,7 +149,7 @@ function step(dt) {
     return;
   }
   if (!training) {
-    time -= dt;
+    if (!challenge.state) time -= dt;
     ai -= dt;
   }
   let x = jx + Number(!!keys.d) - Number(!!keys.a),
@@ -185,7 +187,7 @@ function resolveEvents(dt) {
       events.splice(i, 1);
     }
   }
-  if (P.hp <= 0 || E.hp <= 0 || time <= 0) {
+  if (challenge.step() || P.hp <= 0 || E.hp <= 0 || time <= 0) {
     clearFX();
     finish();
   }

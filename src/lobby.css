@@ -339,14 +339,6 @@
   #fighters {
     margin-bottom: 10px;
   }
-  #lobby #arenaLabel {
-    display: inline-block;
-    width: 25%;
-    margin: 0;
-  }
-  #lobby #duoArena {
-    width: 72%;
-  }
   #lobby .duo-tabs {
     margin-bottom: 12px;
   }

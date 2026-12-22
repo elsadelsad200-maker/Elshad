@@ -127,7 +127,7 @@ function within(f, p, arc = shieldRule.arc) {
   return facing(f).dot(p.clone().sub(f.pos).normalize()) >= arc;
 }
 function bodyPoint(f, height = 1.18) {
-  return f.pos.clone().setY(f.air + height);
+  return f.pos.clone().setY((f.air + height) * (f.size || 1));
 }
 // Spheres on the articulated fighter's vertical axis and shoulder/leg offsets.
 function surface(p, a) {
@@ -135,15 +135,19 @@ function surface(p, a) {
     const dy = Math.max(0, p.y - a.height, -p.y);
     return Math.hypot(dy, Math.max(0, Math.hypot(p.x - a.pos.x, p.z - a.pos.z) - a.radius));
   }
-  const v = p.clone().sub(a.pos).applyAxisAngle(up, -a.root.rotation.y);
+  const scale = a.size || 1;
+  const v = p.clone().sub(a.pos).divideScalar(scale).applyAxisAngle(up, -a.root.rotation.y);
   const x = Math.abs(v.x),
     y = v.y - a.air,
     z = v.z;
-  return Math.min(
-    Math.hypot(x, y - 1.94, z) - 0.22,
-    Math.hypot(x, y - 1.28, z) - 0.51,
-    Math.hypot(x - 0.37, y - 1.43, z - 0.13) - 0.24,
-    Math.hypot(x - 0.16, cl(y, 0.18, 0.86) - y, z) - 0.19,
+  return (
+    scale *
+    Math.min(
+      Math.hypot(x, y - 1.94, z) - 0.22,
+      Math.hypot(x, y - 1.28, z) - 0.51,
+      Math.hypot(x - 0.37, y - 1.43, z - 0.13) - 0.24,
+      Math.hypot(x - 0.16, cl(y, 0.18, 0.86) - y, z) - 0.19,
+    )
   );
 }
 function palm(f, target) {

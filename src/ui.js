@@ -17,6 +17,7 @@ const paths = {
   tower: 'M4 21h16M7 21l2-12H5V4h3v2h3V4h2v2h3V4h3v5h-4l2 12M9 10h6',
   duo: 'M4 8a4 4 0 1 0 8 0 4 4 0 1 0-8 0M1 20q7-12 14 0M15 4q8 4 0 8m2 3q4 0 5 5',
   user: 'M7 8a5 5 0 1 0 10 0 5 5 0 1 0-10 0M3 21q9-14 18 0',
+  shuffle: 'M3 6h3q3 0 5 5l2 4q1.5 3 4 3h4m-3-3 3 3-3 3M3 18h3q2 0 3-3m4-7q1-2 4-2h4m-3-3 3 3-3 3',
   book: 'M3 4l9 3 9-3v15l-9 2-9-2zM12 7v14',
   gear: 'M9 2h6l1 3 4 1 2 5-2 2v5l-5 3-3-1-4 1-5-4 1-4-2-4 3-4 3 1zM8 12a4 4 0 1 0 8 0 4 4 0 1 0-8 0',
   drop: 'M12 2Q2 14 6 18q6 7 12 0Q22 14 12 2zM8 14l2 3',
@@ -41,14 +42,9 @@ function button(parent, text, run, id) {
 }
 for (const [name, action, id] of [
   ['Hızlı Savaş', quick, 'fight'],
-  ['Düello', () => chooseMode(0), 'duel'],
-  ['Turnuva', () => chooseMode(2), 'cup'],
-  ['Antrenman', () => chooseMode(1), 'target'],
-  ['Hayatta Kalma', () => chooseMode(4), 'shield'],
-  ['Ruh Kulesi', () => chooseMode(3), 'tower'],
+  ['Oyun Modları', () => modeMenu(), 'cup'],
   ['İki Oyuncu', lobby, 'duo'],
   ['Karakterler', () => bio(featured), 'user'],
-  ['Teknik Rehberi', guide, 'book'],
   ['Ayarlar', settings, 'gear'],
 ])
   button('mainNav', name, action, id);
@@ -65,13 +61,15 @@ function feature(i) {
 }
 function showPanel(name) {
   page = name;
-  for (let [i, k] of ['landing', 'pick', 'mapPanel'].entries())
-    $(k).hidden = name !== ['home', 'select', 'map'][i];
+  for (let [i, k] of ['landing', 'pick', 'mapPanel', 'modePanel'].entries())
+    $(k).hidden = name !== ['home', 'select', 'map', 'modes'][i];
+  document.querySelector('#menu header').hidden = name !== 'home';
   maps.forEach((m, i) => (m.visible = name === 'map' && arena === i));
-  moon.visible = name === 'map' && arena !== 2;
+  moon.visible = name === 'map' && arena !== 2 && maps[arena] !== islands;
   document.body.classList.toggle('front', name !== 'map');
 }
 function home() {
+  challenge.reset();
   disconnect();
   clearKeys();
   clearFX();
@@ -95,12 +93,62 @@ function difficulty() {
   level = (level + 1) % 5;
   $('level').textContent = 'Seviye · ' + ['Başlangıç', 'Kolay', 'Normal', 'Zor', 'Usta'][level];
 }
+const classics = [
+  ['duel', 'İki raunt kazan, düelloyu al.'],
+  ['target', 'Tekniklerini çalış ve hasarını ölç.'],
+  ['cup', 'Yarı finali geç, kupayı kazan.'],
+  ['tower', 'Her katta bir güç seç ve yüksel.'],
+  ['shield', 'Tek canla art arda rakipleri yen.'],
+];
+function modeMenu(special = true) {
+  showPanel('modes');
+  document
+    .querySelectorAll('.modeTabs button')
+    .forEach((b, i) => b.setAttribute('aria-pressed', String(special === (i === 0))));
+  const list = $('modeList');
+  list.className = special ? 'newModes' : 'classics';
+  list.replaceChildren();
+  if (special) {
+    for (const id of [SEAL, STORM, TITAN]) {
+      const item = trials[id];
+      const record = recordText(id);
+      const b = button(
+        'modeList',
+        '<img alt="" src="./assets/trial' +
+          id +
+          '.webp"><div><strong>' +
+          item.name +
+          '</strong><small>' +
+          item.duration +
+          ' sn</small><p>' +
+          item.intro +
+          '</p>' +
+          (record ? '<span>' + record + '</span>' : '') +
+          '</div>',
+        () => {
+          arena = item.arena;
+          chooseMode(id);
+        },
+      );
+      b.style.setProperty('--tint', item.color);
+    }
+  } else {
+    classics.forEach(([symbol, info], i) =>
+      button(
+        'modeList',
+        '<strong>' + labels[i] + '</strong><p>' + info + '</p>',
+        () => chooseMode(i),
+        symbol,
+      ),
+    );
+  }
+}
 function chooseMode(n) {
   gameType = n;
   training = n === 1;
   sel = rival = -1;
   showPanel('select');
-  $('tip').textContent = (shared ? 'İki Oyuncu' : labels[n]) + '　/　Dövüşçünü seç';
+  $('tip').textContent = (trials[n]?.name || (shared ? 'İki Oyuncu' : labels[n])) + '　/　Dövüşçünü seç';
   $('level').hidden = training || shared;
   $('arena').disabled = true;
   $('cards').replaceChildren();
@@ -112,7 +160,11 @@ function chooseMode(n) {
         if (sel < 0) {
           sel = i;
           b.classList.add('selected');
-          $('tip').textContent = 'Rakibini seç';
+          $('tip').textContent = shared
+            ? '2. oyuncu seçsin'
+            : n === TITAN
+              ? 'Titan olacak rakibi seç'
+              : 'Rakibini seç';
           $('versus').innerHTML = '<img alt="" src="./assets/hero' + i + '.webp">' + a[0] + '　VS　?';
         } else if (i === sel) {
           chooseMode(n);
@@ -139,6 +191,12 @@ function mapScreen() {
       chooseMap(i),
     ),
   );
+  button(
+    'mapChoices',
+    '<span>Rastgele</span>',
+    () => chooseMap((arena + 1 + Math.floor(Math.random() * (maps.length - 1))) % maps.length),
+    'shuffle',
+  );
   chooseMap(arena);
   $('tip').textContent = data[sel][0] + ' VS ' + data[rival][0];
   $('mapPanel').querySelector('h2').textContent = $('tip').textContent + '　 /　 Arena seç';
@@ -148,7 +206,7 @@ function quick() {
   training = false;
   sel = featured;
   rival = (featured + 1 + Math.floor(random() * 3)) % 4;
-  arena = Math.floor(random() * 6);
+  arena = Math.floor(random() * maps.length);
   launch();
 }
 function bracket() {
@@ -208,7 +266,8 @@ function bio(i) {
         )
         .join('<br>') +
       '</div>' +
-      r.moves.map((x) => x[0]).join(' · '),
+      r.moves.map((x) => x[0]).join(' · ') +
+      '<br><button onclick="guide()">Teknik Rehberi</button>',
     'Sıradaki ›',
     () => bio((i + 1) % 4),
   );

@@ -639,11 +639,11 @@ header {
 }
 #mainNav {
   position: absolute;
-  top: 27%;
+  top: 32%;
   left: 6%;
   width: min(37vw, 51vmin);
   display: grid;
-  gap: 0.36vmin;
+  gap: 1vmin;
   grid-template-columns: 1fr 1fr;
   transform: skew(-6deg);
 }
@@ -665,9 +665,9 @@ svg {
   align-items: center;
   gap: 1.8vmin;
   padding: 0 2.4vmin;
-  height: 6.78vmin;
+  height: max(40px, 9vmin);
   color: #eaf4ff;
-  font: normal 3.72vmin/1 Strike;
+  font: normal 4.2vmin/1 Strike;
   letter-spacing: 0.045em;
   transition:
     transform 0.2s,
@@ -676,11 +676,11 @@ svg {
   text-transform: uppercase;
   border-radius: 0;
 }
-#mainNav button:nth-child(-n + 6) {
+#mainNav button:nth-child(-n + 3) {
   grid-column: span 2;
 }
-#mainNav button:nth-child(n + 7) {
-  font: normal 2.1vmin Barlow;
+#mainNav button:nth-child(n + 4) {
+  font: normal max(12px, 2.45vmin) Barlow;
   text-transform: none;
   letter-spacing: 0;
   background: #20335878;
@@ -965,7 +965,7 @@ footer {
     font-size: 5.3vw;
     height: 5.42vh;
   }
-  #mainNav button:nth-child(n + 7) {
+  #mainNav button:nth-child(n + 4) {
     font-size: 3.6vw;
     grid-column: span 2;
     padding-left: 2vw;
@@ -1057,7 +1057,7 @@ footer {
     width: min(51vw, 35vh);
   }
   #mainNav button:nth-child(n) {
-    height: 5vh;
+    height: max(44px, 6.4vh);
   }
   #buttons {
     --d: min(calc(var(--buttons) * 14.2vmin), 14.9vmin);
@@ -1184,7 +1184,7 @@ progress {
   height: 20vmin;
 }
 #mapChoices {
-  grid-template-columns: repeat(2, min(20vmin, 17vw));
+  grid-template-columns: repeat(4, min(25vmin, 19vw));
   margin: 2vh var(--edge);
 }
 #mapChoices button {
@@ -1200,7 +1200,7 @@ progress {
 }
 #mapChoices button img {
   width: 100%;
-  height: 9vmin;
+  height: 13vmin;
   object-fit: cover;
 }
 #mapChoices button span {
@@ -1210,17 +1210,39 @@ progress {
 #mapChoices .chosen span {
   color: var(--accent);
 }
-#fightNow {
-  font-family: Strike;
+#mapChoices button svg {
+  width: 5vmin;
+  height: 100%;
+  margin: auto;
+  color: var(--accent);
+}
+#mapChoices button:last-child {
+  grid-template-rows: minmax(0, 1fr) auto;
+  background: linear-gradient(115deg, #1f3550, #0c162e);
+}
+#mapPanel #fightNow {
+  font: normal max(18px, 3.9vmin) Strike;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%) skew(-5deg);
+  bottom: max(10vh, calc(env(safe-area-inset-bottom) + 6vh));
+  padding: 1.5vmin 6vmin;
+  border-radius: 0;
+  white-space: nowrap;
+  min-height: 42px;
+}
+#mapPanel #mapDesc {
+  font-size: max(12px, 2.45vmin);
+  bottom: max(3vh, env(safe-area-inset-bottom));
 }
 @media (orientation: portrait) {
   #mapChoices {
-    margin: 6vh auto;
+    margin: 3vh auto;
     grid-template-columns: repeat(2, 39vw);
     gap: 2vw;
   }
   #mapChoices button img {
-    height: 18vw;
+    height: min(9.3vh, 20vw);
   }
   #mapChoices button span {
     font-size: 3.5vw;

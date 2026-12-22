@@ -125,7 +125,8 @@ function octLeaf() {
   return (leafShape ??= new T.DodecahedronGeometry(1));
 }
 var leafShape;
-const maps = [ruins, shrine, ice, group(scene), group(scene), group(scene)];
+const islands = group(scene);
+const maps = [ruins, shrine, ice, group(scene), group(scene), group(scene), islands];
 const skies = [
   ['Yıkık Sütunlar', 'Yağmur · Alacakaranlık', 0x574a71, '#221c39', '#957894'],
   ['Kiraz Tapınağı', 'Yapraklar · Gece', 0x62355c, '#170f35', '#d67e91'],
@@ -133,10 +134,11 @@ const skies = [
   ['Karanlık Orman', 'Sis · Gece', 0x254655, '#081831', '#7bc6ae'],
   ['Yıkılmış Şehir', 'Yağmur · Gece', 0x382450, '#0d0f30', '#ff5088'],
   ['Fırtına Vadisi', 'Fırtına · Akşam', 0x415c73, '#0f2039', '#80b3d4'],
+  ['Kor Adaları', 'Kül yağışı · Tutulma', 0x983b47, '#270e31', '#fe733f'],
 ];
 const structures = maps.map(() => []);
 const terrain = new T.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.81 });
-function flatten(g) {
+function flatten(g, material = terrain) {
   g.updateWorldMatrix(true, true);
   const inv = g.matrixWorld.clone().invert(),
     nodes = [];
@@ -149,18 +151,20 @@ function flatten(g) {
       g.add(o);
       m.decompose(o.position, o.quaternion, o.scale);
     }
-  bake(g, terrain);
+  bake(g, material);
 }
 // Merge only immutable scenery, before attaching movable/destructible pieces.
 flatten(shrine);
 flatten(ruins);
+const driftIslands = buildIslands(islands);
 for (let [id, map] of maps.entries()) {
   const scenery = group(map);
-  if (id >= 3) rod(scenery, [0x183336, 0x1a1b34, 0x243745][id - 3], 0, -0.163, 0, 36, 0.32, 36);
+  if (id >= 3 && map !== islands)
+    rod(scenery, [0x183336, 0x1a1b34, 0x243745][id - 3], 0, -0.163, 0, 36, 0.32, 36);
   const city = id === 4,
     forest = id === 3,
     valley = id === 5;
-  for (let i = 0; i < 46; i++) {
+  for (let i = 0; map !== islands && i < 46; i++) {
     let a = i * 2.4,
       r = 17 + (i % 16),
       h = 6 + 7 * (1 + sin(i * 14)),
@@ -184,7 +188,7 @@ for (let [id, map] of maps.entries()) {
           cube(p, j % 3 ? 0x69b5ca : 0xcdfaff, j * 0.25 - 2, 5, -5, 0.3, 11, 0.19).rotation.x = 0.08;
     }
   }
-  for (let i = 0; i < 105; i++) {
+  for (let i = 0; map !== islands && i < 105; i++) {
     let a = i * 2.4,
       r = 1 + ((i * 1.47) % 13);
     let x = sin(a) * r,
@@ -227,7 +231,15 @@ for (let [id, map] of maps.entries()) {
     let tree = id === 1 || forest,
       height = tree ? 5 : valley ? 2 : 3.6,
       radius = 0.68;
-    if (tree) {
+    if (map === islands) {
+      for (let h = 0; h < 5; h++) {
+        const ring = group(node, 0, h * 0.6, 0);
+        ring.rotation.y = h * 0.19;
+        cube(ring, 0x312039, 0, 0.28, 0, 1.05, 0.55, 1.05);
+        cube(ring, 0xff8a30, 0, 0.57, 0, 0.88, 0.05, 0.88);
+      }
+      mesh(node, oct, 0xffb344, 0, 3.32, 0, 0.36, 0.68, 0.36);
+    } else if (tree) {
       rod(node, 0x39212a, 0, 2, 0, 0.58, 4, 0.58);
       branches(node, id === 1, i);
     } else if (valley || id === 2)
@@ -251,11 +263,11 @@ function resetArena() {
 }
 function setArena() {
   maps.forEach((m, i) => (m.visible = i === arena));
-  moon.visible = arena !== 2;
+  moon.visible = arena !== 2 && maps[arena] !== islands;
   let [name, , fog, top, base] = skies[arena];
   document.body.style.background = 'linear-gradient(' + top + ',' + base + ' 56%,#161728)';
   scene.fog.color.set(fog);
-  sparks.material.color.set(arena === 1 ? 0xffa3be : 0xc3e9ff);
+  sparks.material.color.set(maps[arena] === islands ? 0xffb860 : arena === 1 ? 0xffa3be : 0xc3e9ff);
   sparks.material.size = arena === 1 ? 0.088 : 0.052;
   $('arena').textContent = name;
   resetArena();
@@ -290,6 +302,7 @@ const rain = new T.InstancedMesh(
 rain.frustumCulled = false;
 scene.add(rain);
 function weather(time) {
+  if (islands.visible) driftIslands(time);
   rain.visible = mode !== 'menu' && [0, 4, 5].includes(arena) && options.particles > 0;
   if (!rain.visible) return;
   rain.count = Math.floor(310 * options.particles);

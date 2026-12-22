@@ -3,13 +3,13 @@ function render(dt) {
     camera.fov = 42;
     camera.updateProjectionMatrix();
     const portrait = camera.aspect < 1;
-    if (page === 'home') {
+    if (page === 'home' || page === 'modes') {
       let f = heroes[featured],
         z = portrait ? 3.14 : 2.58;
       camera.position.set(0, 1.62, z);
       camera.lookAt(0, 1.49, 0);
       heroes.forEach((x) => (x.base.visible = x === f));
-      f.pos.set(z * 0.768 * camera.aspect * (portrait ? 0.226 : 0.205), 0, 0);
+      f.pos.set(z * 0.768 * camera.aspect * (portrait ? 0.266 : 0.205), 0, 0);
       f.root.rotation.y = -0.65 + sin(t * 0.7) * 0.083;
       pose(f, t, true);
     } else if (page === 'map') {
@@ -78,26 +78,28 @@ function render(dt) {
       [E, 'b'],
     ]) {
       let bars = $(id).querySelectorAll('b');
-      bars[0].style.width = f.hp + '%';
-      bars[0].style.background = f.hp < 25 ? '#ff4657' : accent(f);
+      bars[0].style.width = (f.hp / f.maxHp) * 100 + '%';
+      bars[0].style.background = f.hp < f.maxHp * 0.25 ? '#ff4657' : accent(f);
       bars[1].style.width = f.en + '%';
       bars[1].style.background = '#ffda85';
       f.lagHP = Math.max(f.hp, f.lagHP - dt * 19);
-      $(id).querySelector('mark').style.width = f.lagHP + '%';
+      $(id).querySelector('mark').style.width = (100 * f.lagHP) / f.maxHp + '%';
       $(id).querySelector('output').textContent = Math.ceil(f.hp);
       $(id).querySelector('.guard').style.width = cl(f.guardHP / (rules[f.id].stats[2] * 10)) * 48 + '%';
     }
     $('clock').textContent = training ? '∞' : Math.max(0, Math.ceil(time));
+    challenge.label();
     $('modeLabel').textContent =
-      (training
-        ? 'ANTRENMAN'
-        : gameType === 3
-          ? 'KAT ' + (streak + 1)
-          : gameType === 2
-            ? 'TUR ' + (streak + 1) + ' / 2'
-            : gameType === 4
-              ? 'SKOR ' + streak
-              : 'RAUNT ' + round) + (P.rage ? ' · UYANIŞ ' + Math.ceil(P.rage) + ' sn' : '');
+      (trials[gameType]?.name ||
+        (training
+          ? 'ANTRENMAN'
+          : gameType === 3
+            ? 'KAT ' + (streak + 1)
+            : gameType === 2
+              ? 'TUR ' + (streak + 1) + ' / 2'
+              : gameType === 4
+                ? 'SKOR ' + streak
+                : 'RAUNT ' + round)) + (P.rage ? ' · UYANIŞ ' + Math.ceil(P.rage) + ' sn' : '');
     $('trainingReset').hidden = !training;
     paintButtons(P);
     let enemy = bodyPoint(E).project(camera);

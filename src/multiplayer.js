@@ -97,6 +97,12 @@ function disconnect() {
   }
   $('lobby').hidden = true;
 }
+function setVersusVariant(id) {
+  if (!versusModes.includes(id)) return;
+  $('duoMode').value = id;
+  $('duoGoal').textContent = trials[id]?.intro || '';
+  $('duoGoal').hidden = !trials[id];
+}
 function lobby() {
   home();
   gameType = 0;
@@ -135,13 +141,14 @@ function match() {
     return;
   }
   if (role === 'host' && mode === 'menu') {
-    let m = { start: [chosen, other, arena, options.round] };
+    let m = { start: [chosen, other, arena, options.round, Number($('duoMode').value)] };
     send(m);
     begin(m.start);
   }
 }
-function begin([a, b, r, seconds]) {
+function begin([a, b, r, seconds, variant = 0]) {
   if (
+    !versusModes.includes(variant) ||
     ![a, b, r].every(Number.isInteger) ||
     !heroes[a] ||
     !heroes[b] ||
@@ -151,6 +158,7 @@ function begin([a, b, r, seconds]) {
   )
     return;
   $('lobby').hidden = true;
+  gameType = variant;
   networkTime = [60, 90, 120, 180].includes(seconds) ? seconds : 90;
   P = heroes[a];
   E = heroes[b];
@@ -162,7 +170,7 @@ function begin([a, b, r, seconds]) {
 function connected() {
   statusText('Bağlandı · İkiniz de farklı bir dövüşçü seçince maç başlar.');
   social.paired();
-  if (role === 'host') send({ arena });
+  if (role === 'host') send({ arena, variant: Number($('duoMode').value) });
   if (chosen >= 0) send({ pick: chosen, nick: nick() });
 }
 function receive(ev) {
@@ -196,6 +204,7 @@ function receive(ev) {
     return;
   }
   if (mode === 'menu') {
+    if (role === 'guest' && m.variant !== undefined) setVersusVariant(m.variant);
     if (role === 'guest' && Number.isInteger(m.arena) && m.arena >= 0 && m.arena < maps.length) {
       arena = m.arena;
       $('duoArena').value = arena;
@@ -346,13 +355,14 @@ function duel(a, b) {
     step(dt);
     return;
   }
-  time -= dt;
+  if (!challenge.state) time -= dt;
   for (let [f, [x, z, k, j, list]] of [
     [P, a],
     [E, b],
   ]) {
     let v = direction(f),
       move = new V(-v.z * x - v.x * z, 0, v.x * x - v.z * z);
+    if (shared && z < 0 && trials[gameType]) move = challenge.objectiveVector(f) || move;
     update(f, dt, move, k);
     dequeue(f, dt);
     for (let key of list)
@@ -391,7 +401,12 @@ function pauseBoth() {
   clearKeys();
   popup(
     'Mola',
-    role === 'guest' ? 'Oda sahibi devam ettirebilir.' : 'Dövüş duraklatıldı.',
+    (trials[gameType] ? trials[gameType].intro + '<br>' + trials[gameType].tip + '<br>' : '') +
+      (role === 'guest'
+        ? 'Oda sahibi devam ettirebilir.'
+        : shared && trials[gameType]
+          ? 'Yaklaş tuşu önce güvenli alana götürür.'
+          : 'Dövüş duraklatıldı.'),
     'Devam',
     () => {
       send({ play: 1 });
@@ -406,11 +421,12 @@ function unpause() {
   clearKeys();
 }
 function together() {
+  const id = Number($('duoMode').value);
   home();
   $('lobby').hidden = true;
   shared = true;
-  chooseMode(0);
-  $('tip').textContent = '1. oyuncu seçsin · Yatay tut';
+  chooseMode(id);
+  $('tip').textContent = (trials[id]?.name || 'Düello') + ' · 1. oyuncu seçsin';
 }
 for (let i of [0, 1]) {
   let pad = document.createElement('div');

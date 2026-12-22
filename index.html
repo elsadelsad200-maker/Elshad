@@ -10,6 +10,7 @@
   />
   <link rel="stylesheet" href="./src/game.css" />
   <link rel="stylesheet" href="./src/lobby.css" />
+  <link rel="stylesheet" href="./src/modes.css" />
   <canvas id="screen"></canvas>
   <div id="ui">
     <section id="menu">
@@ -27,10 +28,19 @@
           <div id="heroTag"></div>
           <div id="carousel"></div>
         </aside>
-        <footer>V4.1.1　 /　 AWAKENING</footer>
+        <footer>V4.2.0　 /　 AWAKENING</footer>
+      </div>
+      <div id="modePanel" hidden>
+        <button class="back" onclick="home()">‹ Ana menü</button>
+        <h2>Oyun Modları</h2>
+        <div class="modeTabs">
+          <button onclick="modeMenu(true)">Yeni modlar</button>
+          <button onclick="modeMenu(false)">Klasikler</button>
+        </div>
+        <div id="modeList"></div>
       </div>
       <div id="pick" hidden>
-        <button class="back" onclick="home()">‹ Ana menü</button>
+        <button class="back" onclick="shared ? lobby() : modeMenu(!!trials[gameType])">‹ Geri</button>
         <h2 id="tip"></h2>
         <div id="versus"></div>
         <div id="cards"></div>
@@ -44,7 +54,6 @@
         <h2>Arena seç</h2>
         <div id="mapChoices"></div>
         <div id="mapDesc"></div>
-        <button onclick="chooseMap((arena + 1 + Math.floor(Math.random() * 5)) % 6)">Rastgele</button>
         <button id="fightNow" onclick="launch()">Dövüşe başla ›</button>
       </div>
     </section>
@@ -73,8 +82,13 @@
           <div class="duo-card fighter-card">
             <div class="duo-label">DÖVÜŞÇÜN</div>
             <div id="fighters"></div>
-            <div class="duo-label" id="arenaLabel">ARENA</div>
-            <select aria-labelledby="arenaLabel" id="duoArena"></select>
+            <div class="duo-config">
+              <label for="duoMode">Oyun modu</label>
+              <select id="duoMode"></select>
+              <label for="duoArena">Arena</label>
+              <select id="duoArena"></select>
+            </div>
+            <div id="duoGoal" hidden></div>
             <div id="duoPair" hidden></div>
           </div>
           <div class="duo-card" id="pairing">
@@ -136,7 +150,7 @@
           </div>
         </div>
         <div class="duo-foot">
-          V4.1.1 · İki telefonda da güncel sürümü açın. Eşleşme için PeerJS kullanılır. Bağlantı
+          V4.2.0 · İki telefonda da güncel sürümü açın. Eşleşme için PeerJS kullanılır. Bağlantı
           kurulurken ağ adresin diğer oyuncuyla paylaşılabilir. Doğrudan bağlantı gecikirse şifreli
           aktarım için EMQX ortak sunucusu denenir (deneysel). Yalnızca tanıdığın kişileri kabul et.
         </div>
@@ -161,6 +175,7 @@
       <div id="clock"></div>
       <div id="stats"></div>
       <div id="modeLabel"></div>
+      <div id="objective" hidden></div>
       <button id="trainingReset" onclick="practicePanel()">Antrenman ⚙</button>
       <div id="offscreen"></div>
       <div id="range"></div>
