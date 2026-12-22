@@ -1,7 +1,7 @@
 // Friends live in this browser. PeerJS routes calls while the lobby is open.
 // A directory ID alone is not proof of identity. Pin the full public key on acceptance.
 const social = (() => {
-  const protocolVersion = 42;
+  const protocolVersion = 43;
   const alphabet = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
   const personPrefix = 'soulclash41-player-',
     roomPrefix = 'soulclash41-room-';
@@ -408,7 +408,7 @@ const social = (() => {
           typeof msg.challenge === 'string' &&
           msg.challenge.length === 24
         ) {
-          // Older builds do not know about the extra arena or objective ticks.
+          // Both players must simulate the same arena, objectives and cinematic holds.
           if (kind !== 'add' && msg.version !== protocolVersion) {
             finishCall('Sürümler farklı. İkiniz de oyunu kapatıp güncel bağlantıyı açın.', 'cancel');
             return;

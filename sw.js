@@ -1,5 +1,5 @@
 // Keep each release complete. Activate after the previous game tabs close.
-const version = 'awakening-v4.2.0';
+const version = 'awakening-v4.2.1';
 const scope = self.registration.scope;
 const prefix = 'soul:' + scope;
 const cacheName = prefix + version;

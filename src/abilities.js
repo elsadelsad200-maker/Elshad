@@ -495,9 +495,8 @@ function ultimate(f, { damage, range }) {
   const a = f.foe,
     k = accent(f),
     id = f.id;
-  f.ult = 2;
   f.inv = 1.45;
-  say(data[id][7].toLocaleUpperCase('tr'), k, 1.3);
+  notice = 0;
   ripple(f.pos, k, 4);
   beep(130, 0.6, 900);
   if (id === 1) {
@@ -526,7 +525,6 @@ function ultimate(f, { damage, range }) {
     'Ultimate',
     2,
     (s, u, at, m) => {
-      f.ult = 2 - s;
       if (!id) {
         spirit.visible = s > 0.32;
         animateWolf(spirit, s);

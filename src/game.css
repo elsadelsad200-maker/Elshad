@@ -1268,3 +1268,69 @@ progress {
 #menu header button {
   margin: 0;
 }
+
+/* Cinematic cut to the active fighter, with the pause button still available. */
+.ultimate-shot #screen {
+  background:
+    repeating-conic-gradient(
+      from 30deg at 50% 46%,
+      transparent 0deg 7deg,
+      #03092447 7.1deg 7.6deg,
+      transparent 7.7deg 12deg,
+      #fff2 12.1deg 12.3deg,
+      transparent 12.4deg 15deg
+    ),
+    radial-gradient(
+      ellipse at 50% 46%,
+      var(--ultimate-color),
+      color-mix(in srgb, var(--ultimate-color) 45%, #080c20) 32%,
+      #040719 78%
+    );
+}
+.ultimate-shot #hud {
+  background: linear-gradient(#030617c9, transparent 12% 60%, #030617eb 98%);
+}
+.ultimate-shot #hud > :not(#ultimateTitle, #pause) {
+  visibility: hidden;
+}
+.ultimate-shot #pause {
+  top: max(4vh, env(safe-area-inset-top));
+}
+#ultimateTitle {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: max(6vh, env(safe-area-inset-bottom));
+  text-shadow:
+    0 0.06em 0.08em #02051a,
+    0 0.01em 0.4em #02051a;
+  line-height: 1;
+}
+#ultimateTitle small {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ultimate-color);
+  font: normal max(13px, 3.2vmin) Barlow;
+  letter-spacing: 0.26em;
+}
+#ultimateTitle small:before,
+#ultimateTitle small:after {
+  content: '';
+  width: 10vmin;
+  height: 2px;
+  margin: 0 2vmin;
+  background: currentColor;
+  transform: skew(-40deg);
+}
+#ultimateTitle strong {
+  display: block;
+  margin-top: 1vmin;
+  font: normal min(8.5vmin, 7.2vw)/1 Strike;
+  letter-spacing: 0.018em;
+}
+@media (orientation: portrait) {
+  #ultimateTitle {
+    bottom: 17vh;
+  }
+}

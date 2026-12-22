@@ -20,7 +20,7 @@ function frame(now) {
     requestAnimationFrame(frame);
     return;
   }
-  if (mode === 'menu' || (mode === 'fight' && !freeze)) t += dt;
+  if (mode === 'menu' || (mode === 'fight' && !freeze && !introCaster())) t += dt;
   if (mode === 'fight' && (role || shared)) multiFrame(dt);
   else if (mode === 'fight') simulate(dt);
   if (role === 'guest' && mode !== 'menu') {

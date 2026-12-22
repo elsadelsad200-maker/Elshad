@@ -1,4 +1,47 @@
+// A separate lens sees only the caster's upper body. The arena camera keeps its
+// normal orientation, and neither scenery nor a nearby opponent can block the shot.
+const portraitLens = new T.PerspectiveCamera(34, 1, 0.025, 6);
+const portraitLook = new V();
+for (const hero of heroes) hero.body.traverse((part) => part.layers.enable(hero.id + 1));
+function renderPortrait(f) {
+  const panel = $('ultimateTitle');
+  if (panel.hidden || panel.dataset.hero !== String(f.id)) {
+    panel.hidden = false;
+    panel.dataset.hero = f.id;
+    panel.firstElementChild.textContent = data[f.id][0].toUpperCase();
+    panel.lastElementChild.textContent = rules[f.id].skills.o.name.toLocaleUpperCase('tr');
+    document.body.style.setProperty('--ultimate-color', accent(f));
+    document.body.classList.add('ultimate-shot');
+  }
+  const still = options.calm || options.reduced;
+  const u = still ? 0.55 : 1 - f.action.intro / introTicks;
+  const ease = 1 - (1 - u) ** 3;
+  const aspect = camera.aspect;
+  const side = f.id % 2 ? 1 : -1;
+  const z = (1.28 - 0.29 * ease - 0.095 * u) * Math.max(1, 0.72 / aspect);
+  // Offsets in head space follow airborne characters and the enlarged Titan.
+  portraitLens.layers.set(f.id + 1);
+  portraitLens.aspect = aspect;
+  portraitLens.updateProjectionMatrix();
+  f.head.localToWorld(
+    portraitLens.position.set(side * (0.32 - 0.24 * ease) * z, 0.065 - 0.105 * ease, z),
+  );
+  f.head.localToWorld(portraitLook.set(0, aspect < 1 ? -0.085 : -0.045, 0.14));
+  portraitLens.lookAt(portraitLook);
+  portraitLens.rotateZ(side * (0.055 - 0.04 * ease));
+  for (const eye of f.eyes) eye.scale.y = 0.86 + 0.14 * ease;
+  renderer.render(scene, portraitLens);
+}
+function endPortrait() {
+  if ($('ultimateTitle').hidden) return;
+  document.body.classList.remove('ultimate-shot');
+  $('ultimateTitle').hidden = true;
+}
 function render(dt) {
+  // The guest's render pass swaps P and E. Use host order for simultaneous casts.
+  const intro = role === 'guest' ? introCaster(E, P) : introCaster();
+  if (intro && (mode === 'fight' || mode === 'pause')) return renderPortrait(intro);
+  endPortrait();
   if (mode === 'menu') {
     camera.fov = 42;
     camera.updateProjectionMatrix();
@@ -44,13 +87,6 @@ function render(dt) {
     let target = P.pos.clone().lerp(E.pos, 0.41);
     target.y = 1.13 + P.air * 0.72 + E.air * 0.16 + shake * (random() - 0.5);
     shake *= Math.exp(-dt * 13);
-    const caster = P.ult ? P : E;
-    if (cin > 1.58) {
-      const face = bodyPoint(caster, 1.97);
-      const amount = cl((2 - cin) * 9) * cl((cin - 1.58) * 9);
-      camera.position.lerp(face.clone().addScaledVector(facing(caster), 1.03), amount);
-      target.lerp(face, amount);
-    }
     if (!cin) {
       const pivot = bodyPoint(P, 1.75),
         arm = camera.position.clone().sub(pivot);

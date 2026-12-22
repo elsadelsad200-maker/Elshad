@@ -47,8 +47,18 @@ function cancel(f) {
   });
   if (circle) f.stun = Math.max(f.stun, 0.45);
 }
+// Count presentation time in lockstep, outside the combat clock. Keeping the
+// timer on the action lets cancellation, KO and rematches clear it automatically.
+const introTicks = 78;
+function introCaster(first = P, second = E) {
+  return first?.action?.intro ? first : second?.action?.intro ? second : null;
+}
 function beginMove(f, name, duration, run, clean) {
   const move = { name, duration, age: 0, run, clean, dir: direction(f) };
+  if (name === 'Ultimate') {
+    move.intro = introTicks;
+    f.ult = duration;
+  }
   f.action = move;
   f.cd = duration;
   f.guard = false;
@@ -62,6 +72,7 @@ function advance(f, dt) {
   let old = m.age;
   m.age = Math.min(m.duration, m.age + dt + 1e-10);
   m.run?.(m.age, m.age / m.duration, (at) => old < at && m.age >= at, m);
+  if (m === f.action && m.name === 'Ultimate') f.ult = m.duration - m.age;
   if (m === f.action && m.age >= m.duration) {
     m.clean?.();
     f.action = null;
@@ -225,7 +236,7 @@ function melee(f, heavy) {
 function requestMove(f, key) {
   if (wait > 0 || mode !== 'fight' || !f.hp || !f.foe.hp) return;
   const chain = f.action?.name === 'Zincir' && key === 'i';
-  if (f.action || f.stun || f.guard || freeze > 0) {
+  if (f.action || f.stun || f.guard || freeze > 0 || introCaster()) {
     if (chain || !f.queued?.chain) f.queued = { key, chain, ttl: chain ? 1.13 : 0.26 };
     return;
   }

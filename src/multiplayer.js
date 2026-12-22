@@ -340,7 +340,8 @@ function sample() {
 }
 function duel(a, b) {
   let dt = 1 / 60;
-  if (freeze > 0) {
+  const intro = introCaster();
+  if (intro || freeze > 0) {
     for (let [f, list] of [
       [P, a[4]],
       [E, b[4]],
@@ -348,7 +349,8 @@ function duel(a, b) {
       for (let key of list)
         if (typeof key === 'string' && key.length === 1 && 'jbluiohyngr '.includes(key))
           requestMove(f, key);
-    freeze = Math.max(0, freeze - dt);
+    if (intro) intro.action.intro--;
+    else freeze = Math.max(0, freeze - dt);
     return;
   }
   if (wait > 0) {

@@ -47,6 +47,7 @@ function event(o, d, fn) {
   return e;
 }
 function clearFX() {
+  endPortrait();
   freeze = 0;
   shards.count = 0;
   pool.forEach((b) => (b.life = 0));

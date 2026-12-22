@@ -137,6 +137,11 @@ function decide() {
   ];
 }
 function step(dt) {
+  const intro = introCaster();
+  if (intro) {
+    intro.action.intro--;
+    return;
+  }
   if (freeze > 0) {
     freeze = Math.max(0, freeze - dt);
     return;
