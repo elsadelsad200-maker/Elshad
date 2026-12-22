@@ -24,11 +24,27 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
     assert not errors,errors
     p.wait_for_selector('#loading',state='detached')
     print('Dövüş kontrolleri',ev((root/'tests/combat.js').read_text()),flush=True)
+    print('Yeni modlar',ev((root/'tests/challenges.js').read_text()),flush=True)
     ev('home();practice.en=true;options.quality=1;saveOptions()')
     for width,height in [(360,800),(390,844),(412,915),(800,360),(844,390),(915,412),(1280,720),(1920,1080)]:
         p.set_viewport_size({'width':width,'height':height})
         ev("home();resize();render(0)")
         assert ev("""()=>[...document.querySelectorAll('nav button')].every(b=>{const r=b.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&r.right<=innerWidth})""")
+        assert ev("""()=>{
+            // End the brief panel slide before measuring the interactive layout.
+            const fits = selector => {
+              document.getAnimations().filter(a=>a.animationName==='enter').forEach(a=>a.finish())
+              return  [...document.querySelectorAll(selector)].every(b=>{
+              const r=b.getBoundingClientRect()
+              return r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth&&b.scrollWidth<=b.clientWidth+1&&b.scrollHeight<=b.clientHeight+1
+            })}
+            if($('mainNav').children.length!==5)return false
+            modeMenu(); if(!fits('#modeList button'))throw Error('kartlar '+innerWidth)
+            modeMenu(false);if(!fits('#modeList button'))throw Error('klasikler '+innerWidth)
+            chooseMode(TITAN);sel=0;rival=1;mapScreen()
+            if(!fits('#mapChoices button,#fightNow'))throw Error('haritalar '+innerWidth)
+            return true
+        }"""),(width,height)
         ev("chooseMode(1);sel=1;rival=2;launch();wait=0;render(0)")
         for side in [False,True]:
             result=ev("""left=>{
@@ -41,7 +57,7 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
     p.set_viewport_size({'width':800,'height':360})
     print('Arenalar',ev("""()=>{
       let rows=[]
-      for(let i=0;i<6;i++){
+      for(let i=0;i<maps.length;i++){
         arena=i;start();wait=0;render(0)
         const o=obstacles[0]
         P.pos.copy(o.pos).multiplyScalar(.74);act(P,'i');for(let j=0;j<20;j++)step(tick)
@@ -85,6 +101,8 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
       if(E.hp!==69)throw Error('ortak ekran '+E.hp)
       home();return true
     }"""))
+    p.locator('#mainNav').get_by_text('Oyun Modları',exact=True).click()
+    p.get_by_text('Klasikler',exact=True).click()
     p.get_by_text('Antrenman',exact=True).click()
     p.locator('#cards button').first.click()
     p.locator('#cards button').nth(1).click()
@@ -126,6 +144,16 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
     p.reload()
     p.wait_for_selector('#loading',state='detached')
     assert ev("mode==='menu'&&heroes.length===4")
+    for i in range(3):
+        p.locator('#mainNav').get_by_text('Oyun Modları',exact=True).click()
+        p.wait_for_function("[...$('modeList').querySelectorAll('img')].every(o=>o.complete&&o.naturalWidth>0)")
+        p.locator('#modeList button').nth(i).click()
+        p.locator('#cards button').first.click()
+        p.locator('#cards button').nth(1).click()
+        p.locator('#mapChoices button').nth(6).click()
+        p.locator('#fightNow').click()
+        assert ev("mode==='fight'&&arena===6&&!$('objective').hidden&&gameType==="+str(i+5))
+        ev('home()')
     p.context.set_offline(False)
     print('Çevrimdışı yükleme geçti')
 

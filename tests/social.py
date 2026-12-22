@@ -41,7 +41,7 @@ def shared_link(p, selector):
     return p.evaluate('window.sharePayload.url')
 
 
-def pair(a, b):
+def pair(a, b, variant):
     for p in (a, b):
         p.wait_for_function("mode==='fight' && wait<=0")
     assert a.evaluate("role") == 'host' and b.evaluate("role") == 'guest'
@@ -51,10 +51,17 @@ def pair(a, b):
             assert p.evaluate("Boolean(window.mqtt)") == forced
     a.keyboard.press('u')
     b.wait_for_function("E.hp < 100")
+    if variant == 5:
+        a.keyboard.down('w')
+        a.wait_for_function("challenge.state.points[0] > 0")
+        a.keyboard.up('w')
+        b.wait_for_function("challenge.state.points[0] > 12")
+    elif variant == 6:
+        b.wait_for_function("challenge.state.radius < 10.75")
     a.evaluate('stopGame()')
     b.wait_for_function("mode==='pause'")
-    state = [p.evaluate('[P.hp,E.hp,time,arena,mode]') for p in (a, b)]
-    assert state[0] == state[1], state
+    state = [p.evaluate('[P.hp,E.hp,time,arena,mode,gameType,challenge.state?.steps,challenge.state?.radius,challenge.state?.points]') for p in (a, b)]
+    assert state[0] == state[1] and state[0][5] == variant, state
     print('Yedek bağlantı' if a.evaluate('wire.relayed') else 'WebRTC', 'vuruş ve mola', state)
     a.locator('#resume').click()
     b.wait_for_function("mode==='fight'")
@@ -157,8 +164,10 @@ def run(browser, url, local):
         message(a, 'Aynı')
         a.locator('#duoArena').select_option('1')
         b.wait_for_function("$('duoArena').disabled && $('duoArena').value==='1'")
+        a.locator('#duoMode').select_option('6')
+        b.wait_for_function("$('duoMode').disabled && $('duoMode').value==='6'")
         choose(b, 1)
-        pair(a, b)
+        pair(a, b, 6)
         print('Kayıtlı davet, arena seçimi ve ayrılma geçti')
         a.goto(url + '#odalar')
         a.locator('#createRoom').click()
@@ -176,11 +185,12 @@ def run(browser, url, local):
         assert a.locator('#roomCode').inner_text() == number
         choose(a, 0)
         choose(b, 2)
+        a.locator('#duoMode').select_option('5')
         b.locator('#joinRoom').click()
         a.wait_for_selector('#accept')
         assert 'katılmak' in a.locator('#knock').inner_text()
         a.locator('#accept').click()
-        pair(a, b)
+        pair(a, b, 5)
         print('Oda bağlantısı, ret sonrası katılma ve maç geçti')
         a.goto(url + '#odalar')
         a.locator('#createRoom').click()

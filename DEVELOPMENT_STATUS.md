@@ -1,14 +1,30 @@
 # SOUL CLASH V4 — AWAKENING
 
-**4.1.1 · Arkadaşlar ve Odalar** [Oyunu aç](https://elsadelsad200-maker.github.io/Elshad/) · [Depo](https://github.com/elsadelsad200-maker/Elshad) · [İlk sürüm](https://github.com/elsadelsad200-maker/Elshad/tree/66c6469)
+**4.2.0 · Yeni oyun modları ve Kor Adaları** [Oyunu aç](https://elsadelsad200-maker.github.io/Elshad/) · [Depo](https://github.com/elsadelsad200-maker/Elshad) · [İlk sürüm](https://github.com/elsadelsad200-maker/Elshad/tree/66c6469)
 
-[Önceki menü](docs/before.png) · [Yeni menü](docs/awakening.png) · [Kalkan antrenmanı](docs/shield.png)
+[Ana menü](docs/menu-4.2.png) · [Mod seçimi](docs/modlar.png) · [Kalkan antrenmanı](docs/shield.png)
+
+## 4.2.0 ile gelenler
+
+Ana menüde beş seçenek var. Hızlı Savaş ve İki Oyuncu doğrudan açılır. **Oyun Modları → Klasikler** altında Düello, Antrenman, Turnuva, Ruh Kulesi ve Hayatta Kalma yer alır. Teknik Rehberi, Karakterler ekranına taşındı.
+
+**Oyun Modları → Yeni modlar** ekranında üç tek rauntluk mücadele var. Her biri için tek oyunculu zafer sayısı ve en hızlı galibiyet bu tarayıcıda saklanır. İki kişilik maçlar rekorları etkilemez.
+
+| Mod | Nasıl kazanılır? | Süre | Oyuncu |
+|---|---|---|---|
+| Mühür Savaşı | Mühürde tek başına toplam 12 saniye kal veya rakibini yen. Her 10 saniyede mühür taşınır. İkiniz de içerideyken puan durur. Süre bitince mühür puanı, eşitlikte can karşılaştırılır. | 75 sn | 1 veya 2 |
+| Son Çember | Rakibini daralan sınırın dışına it. Dışarıda geçirilen her kesintisiz yarım saniye 5 can götürür. Süre bitince daha çok canı kalan kazanır. | 60 sn | 1 veya 2 |
+| Titan Avı | Seçtiğin 190 canlı rakibi yen. Kırmızı hedefin dışına kaç, ikinci evreden itibaren dalganın üzerinden zıpla. Son evrede saldırılar hızlanır. | 100 sn | 1 |
+
+**Kor Adaları** yedinci arena. Tutulma, havada asılı adalar ve altı kırılabilir sütun içerir. Titan Avı için başlangıç arenasıdır. Tüm modlarda arena seçilebilir, Hızlı Savaş rastgele seçer.
+
+Kurallar, süreler, alanlar ve Titan eklentileri `src/challenges.js` içinde. Özel maçların süresi 60 Hz simülasyon adımlarından hesaplanır. Mola ve vuruş duraklamasında süre ilerlemez. `src/islands.js` sabit dekoru iki gruba toplar. Kart görselleri ve arena önizlemesi oyunun kendi 3D sahnelerinden alındı. Önceki sürüm [4c4b441](https://github.com/elsadelsad200-maker/Elshad/tree/4c4b441) ile geri alınabilir.
 
 ## İki ayrı telefonda oynamak
 
 1. Her iki telefonda [Arkadaşlar](https://elsadelsad200-maker.github.io/Elshad/#arkadaslar) ekranını açın. “Çevrimiçi” yazısını bekleyin. Profil kullanmıyorsanız görünen adınızı bu ekranda değiştirebilirsiniz.
 2. Biriniz **Paylaş** ile arkadaş bağlantısını göndersin. Diğer oyuncu bağlantıyı açıp **İstek gönder** düğmesine dokunsun. Aynı işlem ilk seferde sekiz karakterli kodu yazarak da yapılabilir. Karşı taraf kabul edince iki tarayıcının listesi güncellenir.
-3. Sonraki buluşmalarda ikiniz de İki Oyuncu ekranındayken **Davet et** ve **Kabul et** yeterli. Arenayı daveti gönderen seçer. İki farklı dövüşçü seçildiğinde maç başlar. Aynı karakter seçildiğinde birinizin seçimini değiştirmesi gerekir.
+3. Sonraki buluşmalarda ikiniz de İki Oyuncu ekranındayken **Davet et** ve **Kabul et** yeterli. Daveti gönderen veya oda sahibi **Oyun modu** ve **Arena** alanlarını maç başlamadan seçer. Düello, Mühür Savaşı ve Son Çember desteklenir. Tek ekran için de önce modu seçin. Tek ekranda Yaklaş düğmesi, alanın dışındayken oyuncuyu önce hedefe götürür. İki farklı dövüşçü seçildiğinde maç başlar. Aynı karakter seçildiğinde birinizin seçimini değiştirmesi gerekir.
 4. Arkadaş olmadan oynamak için [Odalar](https://elsadelsad200-maker.github.io/Elshad/#odalar) ekranından **Oda kur** seçeneğini kullanın. Oda bağlantısını paylaşın veya altı haneli kodu söyleyin. Diğer oyuncu **Katıl** düğmesine dokunur ve oda sahibi isteği onaylar. Boş oda beş dakika bekler. Uygun telefonlarda yerleşik paylaşım menüsü açılır. Bu özellik yoksa bağlantıyı kopyalama denenir.
 
 Bir bağlantı uygulama içi tarayıcıda açılıyorsa daha önce kullandığınız ana tarayıcıyı seçin. Aynı tarayıcıda tek bir lobi açık tutun. İki Oyuncu ekranından çıkınca davet alınmaz. Bir oyuncu çevrimdışıyken istek bekletilmez. Oyun açıkken ana menüye dönmek eşleşmeyi sona erdirir.
@@ -17,7 +33,7 @@ Bir bağlantı uygulama içi tarayıcıda açılıyorsa daha önce kullandığı
 
 4.1.0 sürümünde oda kodu oluşturulsa ve PeerJS iki oyuncuyu bulsa bile WebRTC veri kanalı açılmadığında iki taraf 22 saniye “Bağlantı kuruluyor” mesajında kalıyordu. Oda sahibi bu sırada katılım isteğini göremiyordu. Bu durum iki bağımsız Chromium oturumunda yeniden üretildi.
 
-Her iki oyuncu da 4.1.1 sürümünü açmalı. Oda kodunu ilettikten sonra iki telefonda da oyun ön planda kalsın. Yaklaşık 4,2 saniyede doğrudan bağlantı açılmazsa aynı kodla yedek bağlantı denenir. Oda sahibi gelen isteği kabul eder. Arkadaşlık isteği ve davetler de bu yolu kullanabilir. Her iki yol başarısız olursa 19 saniye sonunda yeniden deneme mesajı gösterilir. Eşleşme sırasında iki oyuncu da vazgeçebilir.
+Her iki oyuncu da güncel sürümü açmalı. Farklı oyun kurallarıyla maça girilmesini önlemek için 4.2.0 sürümü eşleşme sırasında eski istemcileri uyarır. Oda kodunu ilettikten sonra iki telefonda da oyun ön planda kalsın. Yaklaşık 4,2 saniyede doğrudan bağlantı açılmazsa aynı kodla yedek bağlantı denenir. Oda sahibi gelen isteği kabul eder. Arkadaşlık isteği ve davetler de bu yolu kullanabilir. Her iki yol başarısız olursa 19 saniye sonunda yeniden deneme mesajı gösterilir. Eşleşme sırasında iki oyuncu da vazgeçebilir.
 
 ### Ağ, kayıt ve gizlilik
 
@@ -26,7 +42,7 @@ Her iki oyuncu da 4.1.1 sürümünü açmalı. Oda kodunu ilettikten sonra iki t
 - İki taşıma yolundan biri seçilir. Yedek yolda değişmeyen girişler ayıklanır, simülasyon adımları kısa gruplar halinde taşınır ve misafir tarafından karelere dağıtılır. Mola ve yeni raunt öncesi bekleyen adımlar işlenir. İletilerin sırası izlenir. Bağlantı kaybında maç kapatılır. Ortak deneme hizmeti gecikme veya erişilebilirlik garantisi vermez. Kendi hizmetini kullanmak için boot.js öncesinde `window.SOUL_MQTT_URL` değerini WSS adresine ayarla. Boş dize yedek yolu kapatır.
 - Oyuncu kimliği tarayıcıdaki IndexedDB deposunda, arkadaş listesi ve misafir adı localStorage içinde kalır. Aynı tarayıcıdaki oyun profilleri arkadaş listesini paylaşır. Site verilerini silme, gizli oturumun bitmesi veya başka bir tarayıcıya geçme durumunda tekrar eklemek gerekebilir. Arkadaş silme yereldir. Listeden çıkardığınız kişinin sonraki daveti kabul edilmez.
 - Kod bir iletişim adresidir. Kabul edilen arkadaşın açık anahtarı saklanır. Sonraki bağlantılarda Web Crypto ile tek kullanımlık veriye verilen imza doğrulanır. Bu sadece tarayıcı kimliğini doğrular. Gerçek kişiyi tanıdığınızdan emin olun. Eşleşme hizmeti bağlantı tanımlayıcılarını alır. Karşı oyuncuyla bağlantı kurulurken, kabulden önce de, görünen ad, oyuncu kodu, açık anahtar ve ağ adresi paylaşılabilir.
-- src/multiplayer.js oda sahibinin gönderdiği sabit zaman adımlarını iki tarafta uygular. Misafir mola isteyince iki taraf aynı adımda durur. Eşleşme ekranında gizli 3D sahne tekrar çizilmez. Önceki yayın için geri dönüş noktası [7585e24](https://github.com/elsadelsad200-maker/Elshad/tree/7585e24).
+- src/multiplayer.js oda sahibinin gönderdiği sabit zaman adımlarını iki tarafta uygular. Misafir mola isteyince iki taraf aynı adımda durur. Eşleşme ekranında gizli 3D sahne tekrar çizilmez. 4.1.0 için geri dönüş noktası [7585e24](https://github.com/elsadelsad200-maker/Elshad/tree/7585e24).
 
 ## Başlangıç ve yayın
 
@@ -49,7 +65,7 @@ GitHub Pages mevcut main dalının kökünü kullanıyor. Çalıştırmak için 
 
 ## Kontroller ve teknikler
 
-WASD hareket, J seri saldırı, B ağır saldırı veya dalış, K savunma, L kaçınma, boşluk zıplama, R uyanış, Esc mola. Uyanış 32 ve altındaki canda bir kez kullanılabilir. Mobilde I ve II düğmesiyle teknik grubunu değiştir. O için 100 enerji gerekir.
+WASD hareket, J seri saldırı, B ağır saldırı veya dalış, K savunma, L kaçınma, boşluk zıplama, R uyanış, Esc mola. Uyanış can %32 ve altına düştüğünde bir kez kullanılabilir. Mobilde I ve II düğmesiyle teknik grubunu değiştir. O için 100 enerji gerekir.
 
 | Karakter | U | I | H | Y | N | G | O |
 |---|---|---|---|---|---|---|---|
@@ -64,11 +80,14 @@ Bu tabloda oynanabilen eylemler var. Ayrıntılı sinematikler, animasyon ve efe
 
 Python Playwright ve Chromium ile depo kökünden `python tests/verify.py` çalıştır. Yerel sunucuyu test kendi açar. Oda testi için ayrıca `python -m pip install -r server/requirements.txt` ve `python tests/rooms.py` kullan.
 
+- 4.2.0 için `tests/challenges.js` içindeki 66 denetim geçti. Mühür puanı, çekişme, taşınma, süre, nakavt, tek ekran ve rövanş denendi. Çember dışında iki saniye duran karakter 30, 60 ve 120 FPS simülasyonlarında 20 can kaybetti. Dört Titan için can sınırı, üç evre, hedef uyarısı, dalgadan zıplayarak kaçış, zaman aşımı ve model sıfırlaması denetlendi. Bazı evreler ve bitişler doğrudan can veya simülasyon sayacı ayarlanarak tetiklendi. Bu testler zorluk dengesini ölçmez.
+- Chromium'da sekiz ekran boyutunda mod kartları, klasikler ve harita seçimleri kontrol edildi. İlk yüklemeden sonra çevrimdışı üç yeni moda da girildi. İki yerel Chromium oturumu ve WebSocket oda sunucusuyla mühür taşındıktan sonra 720 adımlık hedefe ulaşıldı. Maç iki tarafta aynı sonuçla bitti ve rövanşta puanlar sıfırlandı.
+- Firefox 153, yerel PeerServer ve iki bağımsız oturumla arkadaş davetinde Son Çember, oda kodunda Mühür Savaşı denendi. WebRTC ve zorunlu yedek bağlantı deneylerinde daralan yarıçap ve biriken puanlar iki tarafta aynıydı. Gerçek telefon veya farklı mobil operatörler kullanılmadı.
 - Linux Chromium 156.0.8078.79, yazılımsal WebGL. tests/combat.js içinde 365 denetim geçti. Altı eşleşmenin iki yönünde eylem başlangıcı ve temizlik kontrol edildi. Her karakterin ağır vuruşu, seri, zıplaması, hava saldırısı giriş durumu, kaçınması, tam savunması, uyanışı ve ulti isabeti için ayrı kontroller var. Her teknik için her koşulda isabet veya denge kanıtı değildir.
 - Kalkan 30, 60 ve 120 FPS zaman dilimlerinde 14 hasar verdi. Yaklaşma, çıkma, arkaya geçme, dokunulmazlık, mermi, kesinti, basınç ve süre sonu sınandı. Zincir sonrası basınç, yetersiz enerji, bekleme süresi, yükseklik, sınır, uzaklaşma, savunma, darbe ve nesne hedefleri geçti. Çember iptali, kaçış, klon ve iyileşme kontrolleri geçti.
 - 360×800, 390×844, 412×915, 800×360, 844×390, 915×412, 1280×720, 1920×1080 boyutlarında varsayılan joystick ve tuş sınırları ile iki el düzeni denetlendi. İki eşzamanlı dokunuş iki bırakma sırasında sınandı. Alt dizin, ayar kaydı ve çevrimdışı yeniden yükleme geçti.
-- Altı arenada yıkım ve sıfırlama, duraklama, yedi ardışık raunt sonu ve yeniden başlatma, turnuva, kule, hayatta kalma ve tek ekran geçişleri denetlendi. Bazı maç bitişleri testte can sıfırlanarak tetiklendi. Son yedi yeniden başlatmada her ölçümde 25 sahne çocuğu ve 113 GPU geometrisi vardı. Bu sayımlar tüm bellek sızıntılarını dışlamaz. Aynı yerel senaryoda sabit dekor birleştirilince Kiraz Tapınağı çizim çağrıları 526'dan 68'e, Yıkık Sütunlar 185'ten 58'e indi. Parçacıklar 240 yuvalı havuzu kullanıyor.
-- Firefox 153 ve Playwright ile iki bağımsız tarayıcı oturumunda gerçek WebRTC bağlantısı kuruldu. Yerel PeerServer ile ve ayrıca PeerJS Cloud üzerinden arkadaş ekleme, kayıt kalıcılığı, davet, ret, iptal, aynı dövüşçü uyarısı, arena seçimi, oda kodu, kapatılan oda, vuruş, mola, bağlantının sonlanması ve arkadaş silme denendi. İki maçta da Kaito'nun su mermisinden sonra rakip canı iki tarafta 88 oldu. Sekiz ekran boyutunda lobi düğmeleri ve alanları için yatay sınırlar kontrol edildi. İki oturum da aynı Linux makinesindeydi. Ayrı telefonlar, farklı mobil ağlar ve telefonun yerleşik paylaşım menüsü ayrıca doğrulanmalı.
+- Yedi arenada yıkım ve sıfırlama, duraklama, yedi ardışık raunt sonu ve yeniden başlatma, turnuva, kule, hayatta kalma ve tek ekran geçişleri denetlendi. Bazı maç bitişleri testte can sıfırlanarak tetiklendi. Son yedi yeniden başlatmada her ölçümde 27 sahne çocuğu ve 120 GPU geometrisi vardı. Bu sayımlar tüm bellek sızıntılarını dışlamaz. Aynı yerel senaryoda sabit dekor birleştirilince Kiraz Tapınağı çizim çağrıları 526'dan 68'e, Yıkık Sütunlar 185'ten 58'e indi. Parçacıklar 240 yuvalı havuzu kullanıyor.
+- Firefox 153 ve Playwright ile iki bağımsız tarayıcı oturumunda gerçek WebRTC bağlantısı kuruldu. Yerel PeerServer ile ve ayrıca PeerJS Cloud üzerinden arkadaş ekleme, kayıt kalıcılığı, davet, ret, iptal, aynı dövüşçü uyarısı, arena seçimi, oda kodu, kapatılan oda, vuruş, mola, bağlantının sonlanması ve arkadaş silme denendi. Son Çember'de Kaito'nun su mermisi 12 hasar verdi. Mühür Savaşı'nda çatışmaların daha uzun sürmesi için saldırı hasarı %30 daha düşüktür. Sekiz ekran boyutunda lobi düğmeleri ve alanları için yatay sınırlar kontrol edildi. İki oturum da aynı Linux makinesindeydi. Ayrı telefonlar, farklı mobil ağlar ve telefonun yerleşik paylaşım menüsü ayrıca doğrulanmalı.
 - Lobi testini tekrarlamak için Playwright Firefox, WebGL destekli ekran ve yerel test sunucusu için npm paketinden `peer@1.0.2` gerekir. `peerjs` komutu PATH içindeyken `xvfb-run -a python -u tests/social.py` yerel sunucuyu açar. `PUBLIC_BROKER=1` ile gerçek eşleştirme hizmeti, `GAME_URL` ile sonu / olan bir oyun adresi seçilebilir. Paylaş düğmesinin ürettiği bağlantı test içinde yakalanır ve diğer oturumda açılır.
 - Yedek aktarım testi için `peer@1.0.2`, `aedes@0.51.3`, `ws@8` paketlerinin erişilebilir olduğu ortamda `TEST_FALLBACK=1 xvfb-run -a python -u tests/social.py` çalıştırılır. tests/mqtt.cjs yalnızca yerel makinede ve test süresince devreye girer. WebRTC adayları olmayan iki Firefox oturumunda arkadaş ve oda maçları, iki yönlü giriş, mola ve ayrılma geçti. Aynı sorun Chromium’da da PeerJS Cloud ve EMQX ile sınandı. Oda sahibi isteği alabildi, oyuncular maça girdi, vuruş, kaçınma ve mola sonrasında can, süre ve konum eşleşti.
 - Chromium 156 ortamında PeerJS kayıt ve oda açma başarılı oldu. Bu ortamın Chromium tarayıcısı WebRTC için aday adres üretmedi. Ayrı server/rooms.py süreci ile iki yerel Chromium istemcisinde oda oluşturma, katılma, vuruş, eşit can ve süre, duraklatma ve kopma geçti.
