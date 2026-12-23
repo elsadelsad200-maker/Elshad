@@ -1,40 +1,3 @@
-function wolf(g) {
-  let k = 0xbbc6de,
-    head = group(g, 0, 1.35, 1);
-  ball(g, k, 0, 1, 0, 0.64, 0.68, 1.5);
-  ball(head, k, 0, 0, 0, 0.63, 0.64, 0.75);
-  ball(head, 0xe7ebf5, 0, -0.16, 0.57, 0.38, 0.29, 0.62);
-  ball(head, ink, 0, -0.08, 1.1, 0.19, 0.14, 0.12);
-  for (let s of [-1, 1]) {
-    mesh(head, cone, k, 0.4 * s, 0.52, 0, 0.26, 0.8, 0.24).rotation.z = -s * 0.35;
-    ball(head, '#21baff', s * 0.34, 0.09, 0.59, 0.17, 0.08, 0.09).rotation.z = s * 0.38;
-    for (let z of [-1, 1]) ball(g, k, 0.44 * s, 0.52, z * 0.85, 0.19, 0.57, 0.23).rotation.x = z * 0.7;
-  }
-  for (let i = 0; i < 16; i++)
-    mesh(
-      g,
-      cone,
-      i % 2 ? 0xf1f6ff : 0x7386a4,
-      0.6 * sin(i * 2.4),
-      1.15 + 0.54 * cos(i * 2.4),
-      0.4,
-      0.25,
-      1,
-      0.25,
-    ).rotation.x = -1.15;
-  const tail = (g.userData.tail = group(g, 0, 1, -0.96));
-  ball(tail, k, 0, 0.07, -0.72, 0.25, 0.26, 0.9);
-  mesh(tail, cone, 0xe8f4ff, 0, 0, -1.53, 0.22, 0.68, 0.23).rotation.x = -1.32;
-  for (let i = 2; i <= 5; i++) {
-    const paw = g.children[i];
-    for (let j = -1; j <= 1; j++)
-      mesh(paw, cone, '#7adfff', j * 0.46, -0.87, 0.66, 0.19, 0.55, 0.26).rotation.x = 1.65;
-  }
-  const jaw = (g.userData.jaw = group(head, 0, -0.3, 0.54));
-  ball(jaw, 0xe4ecff, 0, -0.08, 0.13, 0.29, 0.12, 0.46);
-  for (let side of [-1, 1])
-    mesh(head, cone, 0xffffff, side * 0.21, -0.35, 0.91, 0.057, 0.22, 0.057).rotation.x = pi;
-}
 function lightning(f, pos = f.foe.pos) {
   let a = f.foe,
     g = group(scene);
@@ -136,13 +99,6 @@ function electric(from, to) {
   }
   event(g, 0.19, () => {});
 }
-function animateWolf(g, phase) {
-  g.userData.tail.rotation.y = sin(phase * 3) * 0.63;
-  g.userData.jaw.rotation.x = 0.22 + 0.2 * sin(phase * 4);
-  g.children[1].rotation.x = -0.2 + 0.19 * sin(phase * 4);
-  for (let i of [2, 3, 4, 5]) g.children[i].rotation.x = sin(phase * 5 + i * pi) * 0.73;
-}
-
 // The companion has its own world position and returns after a short flanking rush.
 function updateSpirit(f, dt) {
   if (f.id !== 0) return;
@@ -170,7 +126,7 @@ function updateSpirit(f, dt) {
   }
   if (age < 0.6) {
     g.scale.setScalar(0.3 + age * 0.76);
-    g.children[1].rotation.x = -0.65;
+    g.userData.head.rotation.x = -0.65;
     return;
   }
   if ((age > 1 && age < 2.35) || (age > 5 && age < 6.35)) {

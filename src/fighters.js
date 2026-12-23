@@ -1,227 +1,40 @@
-function hairStyle(hair, id, h) {
-  const high = [0x254889, 0xfa2936, 0x51daff, 0x263445, 0xff9829, 0xffed7a][id];
-  sculpt(
-    hair,
-    h,
-    [
-      [-0.105, 0.08, 0.08, -0.117],
-      [0.01, 0.195, 0.18, -0.06],
-      [0.13, 0.221, 0.203, -0.028],
-      [0.216, 0.155, 0.17, -0.04],
-      [0.248, 0.025, 0.03],
-    ],
-    18,
-  );
-  for (let i = 0; i < 28; i++) {
-    let a = i * 2.4,
-      fore = cos(a) > 0.53,
-      raised = id === 2 || (id !== SOREN && i >= (id === 3 ? 24 : 20)) || (id === 1 && i % 2);
-    const l = raised
-      ? 0.16 + 0.071 * cos(7 * i)
-      : fore
-        ? 0.148 + 0.036 * sin(4 * i) + (id === 3 ? 0.019 : 0)
-        : 0.32 + 0.053 * sin(i);
-    let lock = group(hair, 0.126 * sin(a), raised ? 0.122 : 0.177, 0.117 * cos(a) - 0.02);
-    lock.rotation.y = a;
-    let rows = [
-      [0, 0.067, 0.049],
-      [l * 0.38, 0.092, 0.061, 0.064, 0.02],
-      [l * 0.74, 0.05, 0.027, 0.098, 0.044],
-      [l, 0.001, 0.001, fore && !raised ? 0.13 : 0.18, 0.111],
-    ];
-    if (!raised) rows = rows.map(([y, ...v]) => [-y, ...v]).reverse();
-    sculpt(lock, i % 4 === 0 ? high : h, rows, 5);
-    let strand = lock.children[0];
-    strand.updateMatrix();
-    lock.updateMatrix();
-    strand.applyMatrix4(lock.matrix);
-    hair.add(strand);
-    lock.removeFromParent();
-  }
-}
-function model(id, alternate = false) {
+function model(id) {
   const base = group(scene),
     root = group(base),
     body = group(root, 0, 1, 0),
-    head = group(body, 0, 1, 0),
+    head = group(body, 0, 0.975, 0.015),
     hair = group(head),
     legs = [],
     arms = [],
     tails = [],
+    grips = [],
+    palms = [],
     eyes = [],
     brows = [];
-  const [, , a, coat, h] = data[id],
-    k = alternate ? 0x726587 : coat,
-    trim = id === 2 ? 0xe6efff : k,
-    tone = [0xffd1b6, 0xf2ac85, 0xffcba6, 0xecc1a8, 0xf8b18a, 0xffdbb8][id],
-    w = [0.318, 0.37, 0.305, 0.34, 0.39, 0.304][id];
+  const a = data[id][2],
+    tone = [0xffd7bf, 0xebb092, 0xffcdaf, 0xecc1b1, 0xffb788, 0xffd2b3][id],
+    w = [0.269, 0.29, 0.244, 0.261, 0.295, 0.25][id];
   const shadow = ball(base, 0x101225, 0, 0.014, 0, 0.56, 0.012, 0.32);
   shadow.userData.dynamic = true;
-  sculpt(body, ink, [
-    [-0.1, 0.19, 0.133],
-    [0.05, 0.268, 0.17],
-    [0.3, 0.218, 0.131],
-    [0.61, w, 0.185],
-    [0.7, w * 0.83, 0.129],
-    [0.76, 0.11, 0.109],
-  ]);
-  sculpt(body, k, [
-    [0.06, 0.278, 0.176],
-    [0.15, 0.266, 0.17],
-    [0.32, 0.234, 0.14],
-    [0.56, w + 0.024, 0.19],
-    [0.68, w + 0.01, 0.167],
-    [0.714, 0.18, 0.135],
-  ]);
-  sculpt(body, ink, [
-    [0.022, 0.29, 0.18],
-    [0.134, 0.29, 0.18],
-  ]);
-  cube(body, steel, 0, 0.08, 0.183, 0.13, 0.076, 0.016);
-  rod(body, tone, 0, 0.78, 0, 0.1, 0.24, 0.1);
-  if (id === 0 || id === 3) {
-    ball(body, k, 0, 0.69, -0.18, 0.315, 0.24, 0.205);
-    sculpt(body, k, [
-      [0.6, 0.24, 0.18],
-      [0.77, 0.274, 0.222],
-      [0.828, 0.286, 0.25],
-    ]);
-    sculpt(body, id === 3 ? 0xc99354 : a, [
-      [0.81, 0.285, 0.244],
-      [0.824, 0.289, 0.25],
-    ]);
-  }
-  cube(body, ink, 0, 0.435, 0.172, 0.18, 0.537, 0.039);
-  for (let i = 0; i < 4; i++) cube(body, steel, 0, 0.24 + i * 0.107, 0.201, 0.056, 0.011, 0.008);
-  for (let s of [-1, 1]) {
-    let lapel = group(body, s * 0.11, 0.18, 0.19);
-    lapel.rotation.z = -s * 0.15;
-    cube(lapel, trim, 0, 0.225, 0, 0.107, 0.53, 0.048);
-    cube(lapel, a, -s * 0.054, 0.225, 0.026, 0.014, 0.53, 0.006);
-    for (let j = 0; j < 3; j++)
-      ball(lapel, id === 3 ? 0xdca96c : steel, 0.019 * s, 0.095 + j * 0.116, 0.027, 0.014);
-    cube(body, a, s * 0.06, 0.47, -0.195, 0.028, 0.25, 0.018).rotation.z = -s * 0.52;
-    cube(body, steel, s * 0.093, 0.42, -0.19, 0.016, 0.18, 0.015).rotation.z = -s * 0.52;
-  }
-  sculpt(
-    head,
-    tone,
-    [
-      [-0.189, 0.018, 0.026, 0.113],
-      [-0.145, 0.102, 0.119, 0.055],
-      [-0.072, 0.165, 0.17, 0.023],
-      [0.028, 0.185, 0.195],
-      [0.132, 0.17, 0.151],
-      [0.166, 0.069, 0.08],
-    ],
-    20,
-  );
-  sculpt(
-    head,
-    tone,
-    [
-      [-0.087, 0.013, 0.013, 0.186],
-      [-0.073, 0.021, 0.026, 0.2],
-      [0.006, 0.009, 0.007, 0.19],
-    ],
-    5,
-  );
-  cube(head, 0x8c5051, 0, -0.116, 0.187, 0.067, 0.007, 0.006);
-  hairStyle(hair, id, h);
-  for (let s of [-1, 1]) {
-    ball(head, tone, 0.176 * s, -0.037, -0.009, 0.031, 0.058, 0.031);
-    const eye = group(head, s * 0.078, -0.028, 0.177);
-    eye.rotation.order = 'YXZ';
-    eye.rotation.y = s * 0.42;
-    eye.rotation.z = s * 0.19;
-    eyes.push(eye);
-    ball(eye, 0xfffaff, 0, 0, 0, 0.058, 0.021, 0.009);
-    ball(eye, ink, -0.008 * s, 0, 0.008, 0.022, 0.023, 0.004);
-    ball(eye, a, -0.008 * s, -0.002, 0.012, 0.018, 0.019, 0.003);
-    ball(eye, ink, -0.008 * s, 0, 0.015, 0.009, 0.015, 0.002);
-    ball(eye, 0xffffff, -0.012 * s, 0.007, 0.018, 0.005);
-    cube(eye, ink, 0.004 * s, 0.018, 0.012, 0.124, 0.009, 0.006);
-    let brow = group(head, s * 0.079, 0.013, 0.181);
-    brow.rotation.order = 'YXZ';
-    brow.rotation.y = s * 0.42;
-    cube(brow, h, 0, 0, 0, 0.109, 0.014, 0.009);
-    brows.push(brow);
-    const leg = group(root, s * 0.144, 1, 0),
+  jacket(body, id, tone, w);
+  head.scale.setScalar(0.823);
+  const expression = makeFace(head, id, eyes, brows, tone);
+  hairStyle(hair, id);
+  for (const s of [-1, 1]) {
+    const leg = group(root, s * 0.119, 1, 0),
       knee = group(leg, 0, -0.465, 0.027);
     legs.push([leg, knee]);
-    const bulk = id === 2 ? 0.119 : 0.151;
-    sculpt(leg, ink, [
-      [-0.53, 0.095, 0.09],
-      [-0.43, bulk, 0.132],
-      [-0.4, bulk * 0.88, 0.129],
-      [-0.36, bulk, 0.14],
-      [-0.18, bulk, 0.157],
-      [0.028, 0.121, 0.119],
-    ]);
-    sculpt(knee, id === 3 ? 0x24332d : ink, [
-      [-0.46, 0.092, 0.093],
-      [-0.33, 0.081, 0.084],
-      [-0.119, 0.112, 0.121],
-      [0.018, 0.108, 0.103],
-    ]);
-    for (let j = 0; j < 4; j++)
-      rod(
-        knee,
-        id === 0 ? 0xf8f3ec : j === 1 ? a : trim,
-        0,
-        -0.214 - 0.034 * j,
-        0,
-        0.11 - j * 0.003,
-        0.032,
-        0.12 - j * 0.003,
-      ).rotation.z = 0.09 * s;
-    sculpt(knee, id === 3 ? 0x25372b : k, [
-      [-0.524, 0.111, 0.183, 0.058],
-      [-0.451, 0.112, 0.19, 0.073],
-      [-0.391, 0.097, 0.142, 0.031],
-      [-0.343, 0.082, 0.087],
-    ]);
-    ball(knee, ink, 0, -0.513, 0.065, 0.119, 0.036, 0.209);
-    const arm = group(body, (w + 0.025) * s, 0.624, 0),
+    trousers(leg, knee, id, s);
+    const arm = group(body, (w + 0.021) * s, 0.613, 0),
       fore = group(arm, 0, -0.353, 0);
     arms.push([arm, fore]);
-    sculpt(arm, trim, [
-      [-0.4, 0.088, 0.091],
-      [-0.29, 0.096, 0.1],
-      [-0.14, 0.117, 0.115],
-      [0.02, 0.128, 0.125],
-      [0.075, 0.061, 0.078],
-      [0.085, 0.001, 0.001],
-    ]);
-    for (let j = 0; j < 2; j++)
-      rod(arm, j ? ink : a, 0, -0.09 - j * 0.036, 0, 0.127, j ? 0.038 : 0.013, 0.124);
-    sculpt(fore, ink, [
-      [-0.32, 0.066, 0.062],
-      [-0.17, 0.089, 0.087],
-      [-0.05, 0.099, 0.1],
-      [0.03, 0.075, 0.079],
-    ]);
-    cube(fore, id === 1 ? 0x303444 : trim, 0.063 * s, -0.129, 0, 0.057, 0.22, 0.118).rotation.z =
-      -s * 0.095;
-    rod(fore, a, 0, -0.244, 0, 0.078, 0.019, 0.081);
-    ball(fore, ink, 0, -0.333, 0, 0.075, 0.093, 0.082);
-    for (let j = 0; j < 4; j++)
-      ball(fore, id === 1 ? ink : tone, -s * 0.041, -0.3 - 0.027 * j, 0.044, 0.034, 0.014, 0.041);
-    ball(fore, tone, -s * 0.056, -0.306, -0.027, 0.031, 0.049, 0.027);
-    const flap = group(body, s * 0.142, 0.15, -0.144);
-    tails.push(flap);
-    let len = [0.8, 0.34, 0.23, 0.94, 0.63, 0.76][id];
-    for (let j = 0; j < 2; j++) {
-      const panel = group(flap, s * j * 0.119, 0, j * 0.097);
-      panel.rotation.z = s * (0.19 + j * 0.082);
-      panel.rotation.y = -s * j * 1.18;
-      cube(panel, k, 0, -len * 0.5, 0, 0.31, len, 0.035);
-      cube(panel, j ? a : ink, 0, -len * 0.94, 0, 0.311, 0.019, 0.038);
-    }
+    grips.push(sleeves(arm, fore, id, s, tone));
+    palms.push(castingHand(fore, id, tone));
+    tails.push(coatTails(body, id, s));
   }
   const weapon = group(root),
     hook = group(root);
-  const kit = arsenal(id, body, head, hair, arms, weapon);
+  const kit = arsenal(id, head, arms, weapon);
   if (id === 2) {
     rod(weapon, steel, 0, 0, 0, 0.033, 2.67, 0.033);
     rod(weapon, ink, 0, 0, 0, 0.041, 0.58, 0.041);
@@ -231,9 +44,31 @@ function model(id, alternate = false) {
   } else if (id < RENGA) {
     rod(weapon, ink, 0, 0, 0, 0.042, 0.48, 0.042);
     rod(weapon, id === 1 ? ink : 0xbc9259, 0, 0.19, 0, 0.103, 0.042, 0.103);
-    for (let j = 0; j < 9; j++)
-      rod(weapon, id === 0 ? 0xf5f4e9 : a, 0, -0.216 + j * 0.045, 0, 0.044, 0.022, 0.045).rotation.z =
-        0.31;
+    for (let sign of [-1, 1])
+      for (let j = 0; j < 9; j++) {
+        const wrap = rod(
+          weapon,
+          id === 0 ? 0xf5f4e9 : id === 3 ? 0x649443 : a,
+          0,
+          -0.213 + j * 0.046,
+          0,
+          0.043,
+          0.018,
+          0.043,
+        );
+        wrap.rotation.z = sign * 0.44;
+      }
+    for (let j of [-0.24, 0.155, 0.209])
+      rod(
+        weapon,
+        id === 3 ? 0xb5954c : steel,
+        0,
+        j,
+        0,
+        j === 0.209 ? 0.093 : 0.046,
+        0.014,
+        j === 0.209 ? 0.093 : 0.046,
+      );
     const blade = [
       [0.205, 0.048, 0.019],
       [0.87, 0.043, 0.016, 0, 0.022],
@@ -270,6 +105,10 @@ function model(id, alternate = false) {
     );
   }
   boneBake(root);
+  for (const part of [body, ...arms.flat(), ...legs.flat()]) {
+    const surface = part.children.find((o) => o.material === cel);
+    if (surface) inkHull(part, surface.geometry);
+  }
   let links;
   if (id === 1) {
     links = new T.InstancedMesh(new T.TorusGeometry(0.041, 0.012, 5, 10), mats[steel], 105);
@@ -302,9 +141,12 @@ function model(id, alternate = false) {
     hair,
     eyes,
     brows,
+    expression,
     arms,
     legs,
     tails,
+    grips,
+    palms,
     weapon,
     hook,
     links,
@@ -401,6 +243,7 @@ function pose(f, t, menu = false) {
     side = (heading?.x || 0) * run,
     swing = stride * (heading?.z ?? 1),
     d = f.dash > 0 || f.action?.name === 'Rush';
+  f.expression(!menu && f.hp <= 0.32 * f.maxHp);
   const attack = f.action?.name,
     sw = sin((1 - (f.hit || 0)) * pi) * (f.hit ? 1 : 0),
     sign = f.sequence % 2 ? 1 : -1;
@@ -423,25 +266,45 @@ function pose(f, t, menu = false) {
       o.scale.x = o.scale.z = 0.028 * sin(v * pi);
     });
   f.body.rotation.set(
-    f.down ? -1.16 : d ? 0.71 : f.stun ? -0.31 : air ? -0.15 : run * 0.28 + 0.06 + sw * 0.16,
-    sw * sign * 1.12 - [0.24, 0.36, 0.18, 0.27, 0.32, 0.21][id],
+    f.down
+      ? -1.16
+      : d
+        ? 0.71
+        : f.stun
+          ? -0.31
+          : air
+            ? -0.15
+            : run * 0.31 + [0.096, 0.119, 0.06, 0.159, 0.135, 0.086][id] + sw * 0.16,
+    sw * sign * 1.12 - [0.32, 0.39, 0.18, 0.44, 0.32, 0.21][id],
     -0.08 * swing - 0.18 * side,
   );
   f.body.position.y =
     1 + sin(t * 3 + id) * 0.012 + Math.abs(swing) * 0.043 - crouch - (f.down ? 0.55 : 0);
   f.head.rotation.set(
     -f.body.rotation.x * 0.62,
-    -f.body.rotation.y * 0.58 + sin(t * 1.3) * 0.08,
-    menu ? -0.062 : 0,
+    -f.body.rotation.y * 0.58 + sin(t * 1.3) * 0.05 + (menu ? 0.16 : 0),
+    menu ? -0.038 : 0,
   );
-  f.hair.rotation.x = 0.065 * sin(t * 4) + run * 0.22;
-  f.hair.position.y = f.rage ? 0.026 : 0;
+  f.hair.rotation.x = 0.019 * sin(t * 4) + run * 0.068;
+  f.hair.position.y = f.rage ? 0.011 : 0;
   for (let i = 0; i < 2; i++) {
     const s = i ? 1 : -1,
       [leg, knee] = f.legs[i],
       [arm, fore] = f.arms[i];
-    f.eyes[i].scale.y = (t + id) % 4 < 0.105 ? 0.07 : 1;
-    f.brows[i].rotation.z = s * (0.26 + sw * 0.16);
+    const blink = cl(Math.abs(((t + id * 0.7 + 0.46) % 4.1) - 0.11) / 0.088, 0.055, 1);
+    f.eyes[i].scale.y = blink * (f.stun ? 0.68 : sw ? 0.87 : 1);
+    arm.rotation.y = 0;
+    fore.rotation.y = fore.rotation.z = 0;
+    const cast =
+      !i &&
+      (attack === 'Cast' ||
+        attack === 'Pressure' ||
+        attack === 'Capacitor' ||
+        attack === 'Claw' ||
+        (menu && id === SOREN));
+    f.palms[i].visible = !!cast;
+    f.grips[i].visible = !cast;
+    f.brows[i].rotation.z = s * (0.22 + sw * 0.09);
     leg.position.y = 1 - crouch;
     leg.rotation.x = air
       ? i
@@ -496,7 +359,8 @@ function pose(f, t, menu = false) {
       knee.rotation.x = 1.35;
     }
     if (f.chain && !i) arm.rotation.x = -1.21;
-    f.tails[i].rotation.x = 0.29 + (d ? 1 : run * 0.74) + 0.11 * sin(t * 5 + i);
+    f.tails[i].rotation.x = 0.13 + (d ? 0.84 : run * 0.57) + (0.048 + run * 0.092) * sin(t * 5 + i);
+    f.tails[i].rotation.z = s * (0.041 + sw * 0.09 + 0.027 * cos(t * 4 + i));
   }
   f.weapon.position.copy(hand(f, 1));
   f.weapon.rotation.set(
@@ -510,8 +374,30 @@ function pose(f, t, menu = false) {
     f.weapon.rotation.set(pi / 2, 0.21, 0);
   }
   if (id === 2 && sw) f.weapon.rotation.z += sw * (f.sequence === 3 ? pi * 2 : sign * 1.38);
+  if (!menu && !f.hit && !f.shield && !f.ult && !attack && [0, 1, 3].includes(id)) {
+    f.weapon.rotation.set(
+      1.89 + 0.041 * sin(t * 2),
+      (id === 3 ? 1.32 : 0.84) + run * 0.76,
+      -0.04,
+      'YXZ',
+    );
+  }
   if (attack === 'Conduction') f.weapon.rotation.set(pi / 2, -0.1, 0);
-  if (menu) f.weapon.rotation.set(1.83, -0.89, 0.14);
+  if ((attack === 'Claw' || (attack === 'Ultimate' && id === 3)) && f.action) {
+    const phase =
+      attack === 'Claw'
+        ? cl(f.action.age / 0.2) * cl((0.85 - f.action.age) / 0.18)
+        : cl((f.action.age - 1) / 0.16);
+    f.body.rotation.y = 0.44 * phase;
+    f.body.rotation.x = 0.08 + 0.23 * phase;
+    f.arms[0][0].rotation.set(-1.32 * phase, 0, 0.35 * phase);
+    f.arms[0][1].rotation.x = -0.4 * phase;
+  }
+  if (attack === 'Cast' && id === 0) {
+    f.arms[0][0].rotation.set(-1.36, 0, -0.05);
+    f.arms[0][1].rotation.set(-0.22, 0.07, 0);
+    f.palms[0].rotation.y = -pi / 2;
+  }
   if (f.id === 1 && f.sequence === 1 && sw) {
     f.arms[0][0].rotation.x = -sw * 1.62;
     f.arms[0][1].rotation.x = -0.15;
@@ -522,7 +408,12 @@ function pose(f, t, menu = false) {
   }
   if (attack === 'Zincir' && f.action.age < 0.11)
     f.arms[0][0].rotation.x = sin((f.action.age / 0.11) * pi);
-  if (id === 1) kama(f, t);
   if (id >= RENGA) arsenalPose(f, t, menu);
+  if (menu) showcase(f, t);
+  if (id === 1) kama(f, t);
+  if (id === 0 || id === 3) {
+    f.edgeFX ??= bladeAura(f);
+    f.edgeFX(t, menu);
+  }
   ribbon(f);
 }

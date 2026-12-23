@@ -516,7 +516,7 @@ function ultimate(f, { damage, range }) {
     spirit.scale.setScalar(1.65);
     spirit.position.copy(f.pos).addScaledVector(direction(f), -2.6);
     spirit.rotation.y = Math.atan2(direction(f).x, direction(f).z);
-    ballCharge = ball(spirit, '#baf6ff', 0, 1.32, 2.3, 0.01);
+    ballCharge = ball(spirit.userData.head, '#baf6ff', 0, -0.262, 1.04, 0.01);
   }
   if (id === 3)
     for (let i = 0; i < 13; i++)
@@ -528,7 +528,7 @@ function ultimate(f, { damage, range }) {
     (s, u, at, m) => {
       if (!id) {
         spirit.visible = s > 0.32;
-        animateWolf(spirit, s);
+        animateWolf(spirit, s, true);
         ballCharge.scale.setScalar(cl((s - 0.45) * 0.93) * cl((1.33 - s) * 8));
         if (at(1.18)) {
           heal(f, 10);
@@ -543,21 +543,10 @@ function ultimate(f, { damage, range }) {
               hurt(f, damage, 5, true);
               m.done = true;
             }
-            for (let i = 0; i < 5; i++) {
-              let o = ball(
-                g,
-                i ? '#419eff' : '#e4ffff',
-                p.x + 0.87 * sin(i * 4 + s * 23),
-                1.28 + 0.68 * cos(i * 4 + s * 23),
-                p.z,
-                0.48,
-                0.49,
-                1.28,
-              );
-              o.rotation.y = spirit.rotation.y;
-            }
+            m.front = p.clone().setY(1.31);
             burst(p, '#a8eaff', 4);
           }
+          if (m.front) oceanStream(g, spirit, m.front, s);
         }
       } else if (id === 2) {
         if (s > 0.28 && s < 1.58 && target.distanceTo(origin) < range) {
@@ -580,7 +569,7 @@ function ultimate(f, { damage, range }) {
           if (target.distanceTo(a.pos) < 3.3) hurt(f, damage, 3);
         }
       } else {
-        g.children.forEach((o) => (o.scale.y = cl((s - 0.2) * 4) * 3 * cl((1.6 - s) * 4)));
+        for (const o of g.children) if (o.isMesh) o.scale.y = cl((s - 0.2) * 4) * 3 * cl((1.6 - s) * 4);
         if (at(0.53) && distance(f) < range && a.pos.distanceTo(target) < 1.86 && a.air < 1) {
           caught = hurt(f, 5, 0);
           if (caught) {
@@ -605,27 +594,11 @@ function ultimate(f, { damage, range }) {
         }
       }
     },
-    () => g.removeFromParent(),
+    () => {
+      if (surge.parent === g) surge.removeFromParent();
+      g.removeFromParent();
+    },
   );
-}
-function drawClaw(g, f, a, s) {
-  if (!g.userData.hand) {
-    const hand = (g.userData.hand = group(g));
-    ball(hand, ink, 0, 0, 0, 0.62, 0.57, 0.78);
-    for (let i = -2; i <= 2; i++) {
-      const digit = group(hand, i * 0.28, 0.24 - 0.09 * i * i, 0.45);
-      digit.rotation.z = -i * 0.24;
-      rod(digit, ink, 0, 0, 0.41, 0.13, 0.92, 0.13).rotation.x = pi / 2;
-      mesh(digit, cone, ink, 0, -0.17, 0.99, 0.135, 0.68, 0.13).rotation.x = 2.36;
-      cube(digit, '#92ff61', 0, 0.12, 0.43, 0.033, 0.031, 0.84);
-    }
-    g.userData.arm = rod(g, ink, 0, 0, 0);
-  }
-  const hand = g.userData.hand;
-  const from = bodyPoint(f, 1.44);
-  hand.position.copy(from).lerp(bodyPoint(a), cl(s));
-  hand.rotation.y = f.root.rotation.y;
-  seg(g.userData.arm, from, hand.position, 0.27);
 }
 function claw(f, damage, range) {
   let g = group(scene),

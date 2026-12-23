@@ -17,59 +17,10 @@ function rotorArcs(parent, radius, axis) {
   arcs.visible = false;
   return arcs;
 }
-function arsenal(id, body, head, hair, arms, weapon) {
+function arsenal(id, head, arms, weapon) {
   const kit = {};
   if (id !== RENGA && id !== SOREN) return kit;
-  const orange = id === RENGA,
-    color = orange ? amber : gold,
-    coat = orange ? 0xe95512 : 0xffbf12;
-  // Standing collar, hood and crossed webbing.
-  ball(body, coat, 0, 0.69, -0.205, 0.32, 0.19, 0.205);
-  sculpt(
-    body,
-    coat,
-    [
-      [0.67, 0.295, 0.21],
-      [0.73, 0.276, 0.23],
-      [0.84, 0.26, 0.254],
-    ],
-    16,
-  );
-  sculpt(
-    body,
-    ink,
-    [
-      [0.79, 0.27, 0.249],
-      [0.84, 0.266, 0.259],
-      [0.855, 0.249, 0.25],
-    ],
-    16,
-  );
-  for (const side of [-1, 1]) {
-    const strap = group(body, side * 0.185, 0.445, 0.196);
-    strap.rotation.z = -side * (orange ? 0.52 : 0.19);
-    cube(strap, 0x161528, 0, 0, 0, 0.077, 0.59, 0.038);
-    for (const y of [-0.125, 0.115]) cube(strap, steel, 0, y, 0.024, 0.087, 0.025, 0.012);
-    cube(body, ink, side * 0.07, 0.4, -0.206, 0.084, 0.72, 0.04).rotation.z = -side * 0.71;
-    rod(arms[side > 0 ? 1 : 0][0], coat, 0, -0.18, 0, 0.128, 0.112, 0.126);
-    for (const h of [-0.145, -0.211]) rod(arms[side > 0 ? 1 : 0][0], ink, 0, h, 0, 0.13, 0.025, 0.128);
-  }
-  if (orange) {
-    for (let i = 0; i < 12; i++) {
-      const theta = (i * pi) / 6;
-      const tuft = group(hair, 0.135 * sin(theta), 0.138, 0.114 * cos(theta));
-      tuft.rotation.y = theta;
-      sculpt(
-        tuft,
-        i % 3 ? 0xff5a09 : 0xff9831,
-        [
-          [0, 0.074, 0.072],
-          [0.06, 0.066, 0.046, 0.048],
-          [0.14 + 0.065 * sin(i * 7), 0.002, 0.002, 0.162, 0.042],
-        ],
-        6,
-      );
-    }
+  if (id === RENGA) {
     rod(weapon, iron, 0, 0.62, 0, 0.052, 1.99, 0.052);
     for (let j = 0; j < 16; j++)
       rod(weapon, j % 4 ? 0x653125 : amber, 0, -0.34 + 0.076 * j, 0, 0.055, 0.023, 0.055);
@@ -124,30 +75,8 @@ function arsenal(id, body, head, hair, arms, weapon) {
       cube(frame, 0x302332, side * 0.078, 0.012, 0, 0.029, 0.014, 0.015);
       cube(head, iron, 0.174 * side, -0.005, 0.095, 0.01, 0.011, 0.189).rotation.x = 0.12;
       cube(frame, '#fffad1', -0.05, 0.039, 0.005, 0.021, 0.004, 0.002).rotation.z = 0.78;
-      sculpt(
-        hair,
-        0xffd147,
-        [
-          [-0.149, 0.007, 0.007, 0.092, 0.205 * side],
-          [-0.005, 0.039, 0.043, 0.135, 0.181 * side],
-          [0.149, 0.075, 0.059, 0.085, 0.136 * side],
-        ],
-        8,
-      );
     }
-    rod(head, iron, 0, -0.021, 0.218, 0.005, 0.039, 0.005).rotation.z = pi / 2;
-    rod(hair, ink, 0, -0.061, -0.214, 0.066, 0.069, 0.064).rotation.x = pi / 2;
-    for (let i = 0; i < 7; i++)
-      sculpt(
-        hair,
-        i % 2 ? 0xffdc4d : 0xf6ad17,
-        [
-          [-0.32 + 0.065 * cos(i), 0.002, 0.002, -0.37, 0.14 * sin(i * 7)],
-          [-0.19, 0.062, 0.063, -0.3, 0.068 * sin(i * 7)],
-          [-0.04, 0.04, 0.045, -0.204, 0],
-        ],
-        6,
-      );
+    rod(head, iron, 0, -0.021, 0.218, 0.003, 0.039, 0.003).rotation.z = pi / 2;
     const fore = arms[1][1];
     const axis = group(fore, 0.118, -0.178, 0);
     rod(axis, iron, 0, 0, 0, 0.118, 0.151, 0.118).rotation.z = pi / 2;
@@ -166,12 +95,43 @@ function arsenal(id, body, head, hair, arms, weapon) {
     rod(weapon, ink, 0, 0, 0, 0.04, 0.36, 0.04);
     kit.core = group(arms[0][1], 0, -0.585, 0);
     ball(kit.core, hot, 0, 0, 0, 0.21);
+    // The corona turns with the palm. Merge all static arcs into a single
+    // emissive draw call to avoid lighting independent sparks every frame.
+    const charge = kit.core;
+    for (let i = 0; i < 18; i++) {
+      const loop = group(charge);
+      loop.rotation.set(i * 1.79, i * 0.76, i * 0.51);
+      let previous;
+      for (let j = 0; j < 10; j++) {
+        const theta = j * 0.39;
+        const r = 0.26 + 0.068 * sin(3 * i + j * 13);
+        const q = new V(r * sin(theta), r * cos(theta), 0.066 * cos(i + 11 * j));
+        if (previous) seg(rod(loop, i % 3 ? gold : hot, 0, 0, 0), previous, q, 0.008);
+        previous = q;
+      }
+      loop.updateMatrix();
+      for (const part of [...loop.children]) {
+        part.applyMatrix4(loop.matrix);
+        charge.add(part);
+      }
+      loop.removeFromParent();
+    }
     for (let i = 0; i < 9; i++) {
       const strand = group(kit.core);
       strand.rotation.set(i * 1.79, i * 0.76, 0);
       mesh(strand, loop, i % 2 ? gold : '#fffffc', 0, 0, 0, 0.255 + i * 0.012, 0.23, 0.48);
-      mesh(strand, oct, gold, 0.3, 0, 0, 0.21, 0.019, 0.022).rotation.z = 0.4;
+      const v = new V(0.5, 0.18 * sin(i), 0);
+      seg(rod(strand, gold, 0, 0, 0), new V(0.16, 0.028, 0), v, 0.011);
+      seg(rod(strand, hot, 0, 0, 0), v, new V(0.456, 0.136 * sin(i), 0), 0.008);
+      strand.updateMatrix();
+      for (const part of [...strand.children]) {
+        part.applyMatrix4(strand.matrix);
+        kit.core.add(part);
+      }
+      strand.removeFromParent();
     }
+    bake(kit.core, new T.MeshBasicMaterial({ vertexColors: true }));
+    kit.core.children[0].userData.dynamic = true;
     kit.core.visible = false;
   }
   return kit;

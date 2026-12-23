@@ -48,12 +48,12 @@ function render(dt) {
     const portrait = camera.aspect < 1;
     if (page === 'home' || page === 'modes') {
       let f = heroes[featured],
-        z = portrait ? 3.14 : 2.58;
-      camera.position.set(0, 1.62, z);
-      camera.lookAt(0, 1.49, 0);
+        z = portrait ? 2.86 : 2.14;
+      camera.position.set(0, 1.72, z);
+      camera.lookAt(0, portrait ? 1.53 : 1.615, 0);
       heroes.forEach((x) => (x.base.visible = x === f));
-      f.pos.set(z * 0.768 * camera.aspect * (portrait ? 0.266 : 0.205), 0, 0);
-      f.root.rotation.y = -0.65 + sin(t * 0.7) * 0.083;
+      f.pos.set(z * 0.768 * camera.aspect * (portrait ? 0.294 : 0.205), 0, 0);
+      f.root.rotation.y = [-0.44, -0.51, -0.58, -0.48, -0.48, -0.43][f.id] + sin(t * 0.7) * 0.048;
       pose(f, t, true);
     } else if (page === 'map') {
       heroes.forEach((f) => (f.base.visible = false));
@@ -82,6 +82,7 @@ function render(dt) {
       offset = (cin ? 4.4 : 3.3) * Math.min(1, camera.aspect),
       back = 5.4 + Math.min(2, d * 0.16) + Math.max(0, 1 - camera.aspect) * 3;
     // Pull out far enough to see the overhead rotor and converging lances.
+    const wolfShot = !options.calm && P.id === 0 && P.ult ? cl(P.action.age * 3) * cl(P.ult * 3) : 0;
     const altitude = Math.max(isFlying(P) ? P.air : 0, isFlying(E) ? E.air : 0);
     const dome = canopy.visible ? canopy.material.uniforms.fade.value * cl(canopy.scale.x / 7) : 0;
     back += altitude * 0.78 + 1.72 * dome;
@@ -94,8 +95,11 @@ function render(dt) {
           q * back - s * offset,
         ),
       );
+    if (wolfShot)
+      camera.position.add(new V(q * 3.5 - s * 0.96, 1.2, -s * 3.5 - q * 0.96).multiplyScalar(wolfShot));
     let target = P.pos.clone().lerp(E.pos, 0.41);
     target.y = 1.13 + P.air * 0.72 + E.air * 0.16 + shake * (random() - 0.5);
+    target.y += wolfShot * 0.67;
     target.y += dome * 1.68 + altitude * (isFlying(P) ? 0.06 : 0.38);
     shake *= Math.exp(-dt * 13);
     if (!cin) {
@@ -111,7 +115,13 @@ function render(dt) {
       }
     }
     camera.fov +=
-      (43 + dome * 18 + altitude * 3.4 + Math.min(8, d * 0.45) + (P.dash ? 5 : 0) - camera.fov) *
+      (43 +
+        wolfShot * 12 +
+        dome * 18 +
+        altitude * 3.4 +
+        Math.min(8, d * 0.45) +
+        (P.dash ? 5 : 0) -
+        camera.fov) *
       cl(dt * 5);
     camera.updateProjectionMatrix();
     camera.lookAt(target);
@@ -189,7 +199,29 @@ function render(dt) {
   sparks.rotation.y = t * 0.034;
   sparks.position.y = arena ? 4 * cos(t * 0.32) : 0;
   weather(t);
-  renderer.render(scene, camera);
+  // During the wolf cutaway a pillar can hide the entire stream. Only
+  // suppress foreground props for this render, never remove their hitboxes.
+  if (mode !== 'menu' && P.id === 0 && P.ult && !options.calm) {
+    const centre = P.pos.clone().lerp(E.pos, 0.45).setY(1.7);
+    const view = centre.clone().sub(camera.position);
+    const hidden = [];
+    for (const prop of obstacles) {
+      if (!prop.node.visible || prop.hp <= 0) continue;
+      const delta = prop.pos.clone().sub(camera.position);
+      const u = (delta.x * view.x + delta.z * view.z) / (view.x * view.x + view.z * view.z);
+      if (u <= 0 || u >= 0.86) continue;
+      const p = camera.position.clone().addScaledVector(view, u);
+      if (surface(p, prop) < 1.16) {
+        prop.node.visible = false;
+        hidden.push(prop.node);
+      }
+    }
+    try {
+      renderer.render(scene, camera);
+    } finally {
+      for (const node of hidden) node.visible = true;
+    }
+  } else renderer.render(scene, camera);
 }
 
 const boxes = [circle(scene, 1, '#99ffbb'), circle(scene, 1, '#ff9999')];

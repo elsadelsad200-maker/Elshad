@@ -34,8 +34,8 @@ const cel = new T.ShaderMaterial({
  vec3 n=normalize(norm);float l=dot(n,normalize(vec3(.43,.72,.55)));
  float v=max(dot(n,normalize(eye)),0.);
  float ink=1.-outline*(1.-smoothstep(.05,.16,v));
- vec3 c=paint*(l>.48?1.14:l>-.16?.76:.41)*vec3(.97,.99,1.06);
- c+=vec3(.18,.4,.62)*pow(1.-v,3.)*max(0.,n.y+n.x*.52);
+ vec3 c=paint*(l>.51?1.09:l>-.09?.635:.27)*vec3(.97,.99,1.06);
+ c+=vec3(.17,.26,.45)*pow(1.-v,3.)*max(0.,n.y+n.x*.52);
  gl_FragColor=vec4(mix(vec3(.003,.004,.011),c,ink),1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
@@ -59,7 +59,9 @@ function bake(g, mat = cel) {
     for (let i = 0; i < at.position.count; i++) {
       v.fromBufferAttribute(at.position, i).applyMatrix4(o.matrix).toArray(p, p.length);
       v.fromBufferAttribute(at.normal, i).applyNormalMatrix(normal).toArray(n, n.length);
-      o.material.color.toArray(colors, colors.length);
+      const ao = o.userData.ambient?.[i] ?? 1;
+      const color = o.material.color;
+      colors.push(color.r * ao, color.g * ao, color.b * ao);
     }
     const count = geo.index?.count ?? at.position.count;
     for (let i = 0; i < count; i++) indices.push(offset + (geo.index ? geo.index.getX(i) : i));
@@ -79,4 +81,27 @@ function bake(g, mat = cel) {
 function boneBake(g) {
   for (let node of g.children) if (node.isGroup) boneBake(node);
   bake(g);
+}
+
+// Inverted hull on articulated surfaces. Offset before projecting so the
+// stroke follows perspective and the same skinned part in every pose.
+const silhouette = new T.ShaderMaterial({
+  uniforms: { stroke: edgeUniform },
+  side: T.BackSide,
+  vertexShader: `uniform float stroke;
+    void main(){
+      vec4 p=modelViewMatrix*vec4(position,1.);
+      vec3 n=normalize(normalMatrix*normal);
+      p.xyz+=n*min(.0045,-p.z*.0024)*stroke;
+      gl_Position=projectionMatrix*p;
+    }`,
+  fragmentShader: `uniform float stroke;void main(){
+    if(stroke<.1)discard;
+    gl_FragColor=vec4(.045,.031,.084,1.);
+  }`,
+});
+function inkHull(parent, geo) {
+  const o = add(parent, new T.Mesh(geo, silhouette));
+  o.userData.dynamic = true;
+  return o;
 }
