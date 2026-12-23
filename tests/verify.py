@@ -26,6 +26,7 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
     print('Dövüş kontrolleri',ev((root/'tests/combat.js').read_text()),flush=True)
     print('Yeni modlar',ev((root/'tests/challenges.js').read_text()),flush=True)
     print('Renga ve Soren',ev((root/'tests/domains.js').read_text()),flush=True)
+    print('Model ve efektler',ev((root/'tests/art.js').read_text()),flush=True)
     for width,height in [(360,800),(800,360)]:
         p.set_viewport_size(dict(width=width,height=height))
         ev('resize()')

@@ -1,8 +1,19 @@
 # SOUL CLASH V4 — AWAKENING
 
-**4.3.0 · Renga ve Soren** [Oyunu aç](https://elsadelsad200-maker.github.io/Elshad/) · [Depo](https://github.com/elsadelsad200-maker/Elshad) · [İlk sürüm](https://github.com/elsadelsad200-maker/Elshad/tree/66c6469)
+**4.4.0 · Yeni 3D karakter modelleri** [Oyunu aç](https://elsadelsad200-maker.github.io/Elshad/) · [Depo](https://github.com/elsadelsad200-maker/Elshad) · [İlk sürüm](https://github.com/elsadelsad200-maker/Elshad/tree/66c6469)
 
 [Ana menü](docs/menu-4.2.png) · [Mod seçimi](docs/modlar.png) · [Kalkan antrenmanı](docs/shield.png)
+
+## 4.4.0 · Yeni 3D karakter modelleri
+
+[Altı karakter](docs/kadro-4.4.png) · [Kuro 4.3](docs/kuro-4.3.png) → [Kuro 4.4](docs/kuro-4.4.png) · [Kritik can](docs/kritik-4.4.png) · [Kara Pençe](docs/pence-4.4.png) · [Kaito ve kurt](docs/kaito-4.4.png)
+
+- Kaito, Akira, Raizen, Kuro, Renga ve Soren'in menü ve savaş modelleri aynı eklem sistemini kullanıyor. Yüzler, saç tutamları ve kıyafetler Three.js ile üç boyutlu üretiliyor. Portreler de bu modellerden alındı. Yeni bir harici model dosyası gerekmiyor.
+- `portrait.js` yüz geometrisini, karaktere özgü gözleri ve kritik can ifadesini yönetiyor. `locks.js` uzaktaki saçların üçgen sayısını yakın çekimin üçte birinin altına indiriyor. `outfits.js` hareketli ceket parçalarını, parmakları, katmanlı giysileri ve ayakkabıları oluşturuyor.
+- `fighters.js`, `arsenal.js` ve `geometry.js` duruşları, silah tutuşlarını, Soren'in elektrik küresini, konturları ve gölgelendirmeyi güncelliyor.
+- `spirits.js` Kuro'nun bileğinden uzanan beş parmaklı Kara Pençe'yi, Kaito'nun hareketli Beyaz Kurt'unu ve ağzından çıkan köpüklü su akışını oluşturuyor. Kamerayı kapatan sütunlar sadece ilgili ulti çekiminde gizleniyor. Hasar, menzil ve 0,5 saniyelik yüz çekimi korunuyor.
+- `python tests/verify.py` Chromium 156 ve Playwright ile geçti. Yeni `tests/art.js` 57 model ve efekt kontrolü içeriyor. Sekiz ekran boyutu, yedi arena, tekrar maçları, çift dokunma ve çevrimdışı açılış da denendi. Gerçek telefon performansı, Safari ve Firefox bu sürümde doğrulanmadı. Sonraki kontrol düşük donanımlı cihazlarda kare süresi ve silahların hareket sırasında giysiyle kesişmesi.
+- Önceki sürüm [d2aab44](https://github.com/elsadelsad200-maker/Elshad/tree/d2aab44). Eski önbellek kalırsa tüm oyun sekmelerini kapatıp yeniden açın. Menüde **V4.4.0** görünmeli.
 
 ## 4.3.0 · Renga ve Soren
 
